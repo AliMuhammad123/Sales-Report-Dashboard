@@ -1235,6 +1235,47 @@
     .navmain::-webkit-scrollbar{display:none}
     .navmain button{white-space:nowrap;flex:none}
   }
+
+  /* ---- sales change ---- */
+  .drop-ctl{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:10px 14px;margin-bottom:14px}
+  .drop-ctl input[type=number]{width:74px;border-radius:10px;border:1px solid var(--vein);padding:6px 8px;font:inherit;background:#fff}
+  .drop-fx{font-size:13px}.drop-fx summary{cursor:pointer;font-weight:600;color:var(--onyx)}
+  .drop-fx label{display:inline-flex;align-items:center;gap:6px;margin:6px 12px 0 0}
+  .drop-fx input{width:84px;border-radius:8px;border:1px solid var(--vein);padding:5px 7px;font:inherit}
+  .drop-kpis .drop-wk{font-size:19px!important;letter-spacing:-.02em}
+  .drop-tbl td{vertical-align:middle}.drop-tbl tr[data-dropc]{cursor:pointer}
+  .drop-pair{position:relative;width:150px;height:16px}
+  .drop-pair i,.drop-pair s{position:absolute;left:0;height:6px;border-radius:4px;text-decoration:none}
+  .drop-pair i{top:1px;background:#B9C6C1}.drop-pair s{top:9px;background:linear-gradient(90deg,#1F6B59,#2E8B72)}
+  .drop-pv{font-size:12px;color:var(--ink-soft);white-space:nowrap}
+  .drop-eff{width:180px}
+  .drop-eff-n{position:relative;height:14px;display:flex}
+  .drop-eff-n::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--ink-faint)}
+  .drop-eff-n .h{width:50%;display:flex;align-items:center}.drop-eff-n .h.l{justify-content:flex-end}
+  .drop-eff-n i{height:10px;display:block}
+  .drop-eff-n .h.l i:first-child{border-radius:4px 0 0 4px}.drop-eff-n .h.r i:last-child{border-radius:0 4px 4px 0}
+  .drop-main{font-size:11.5px;color:var(--ink-soft);margin-top:2px;text-align:center}
+  .e-t{background:#2B5E78}.e-c{background:#B8935A}.e-p{background:#8A9692}.e-s{background:#B23A30}
+  .lg{display:inline-block;width:10px;height:10px;border-radius:3px;margin:0 4px -1px 6px}
+  .drop-miss td{color:var(--ink-faint)}
+  .drop-tag{display:inline-block;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--dead-bg);color:var(--dead);white-space:nowrap}
+  .drop-tag.r-oos,.drop-tag.r-novis,.drop-tag.r-gone{background:var(--crit-bg);color:var(--crit)}
+  .drop-tag.r-buybox,.drop-tag.r-stopped{background:var(--warn-bg);color:var(--warn)}
+  .drop-tag.r-traffic{background:var(--info-bg);color:var(--info)}
+  .drop-tag.r-conv{background:#F6EEDF;color:#8A6530}
+  .drop-empty{background:var(--gloss);box-shadow:var(--gloss-shadow);border-radius:18px;padding:24px 26px;max-width:760px}
+  .drop-empty h3{margin:0 0 8px;font-size:19px}.drop-empty p,.drop-empty li{font-size:14px;line-height:1.6;color:var(--ink-soft)}
+  .gd-drop{margin-top:16px;background:var(--veins),var(--slab);background-size:cover,auto;color:#E6F2EC;border-radius:16px;padding:16px 20px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 18px 34px -22px rgba(10,44,37,.9)}
+  .gd-drop h4{margin:0 0 6px;font-size:15px;color:#fff}.gd-drop ol{margin:0;padding-left:20px;font-size:13.5px;line-height:1.65}
+  .gd-drop b{color:#fff}.gd-drop i{color:var(--brass-hi);font-style:normal}
+  .drop-kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
+  #dropDash .sec-head{margin-top:28px}
+  .navmain button{padding:7px 10px!important;font-size:13px!important}
+  @media (max-width:900px){.drop-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media (max-width:1440px) and (min-width:701px){#setBtn,#exportBtn{font-size:0!important;gap:0!important;padding:9px 11px!important}}
+  input.need{outline:2px solid var(--crit)!important}
+  @media (max-width:700px){.drop-eff{width:130px}.drop-pair{width:110px}}
 </style>
 
 <div class="topbar"><div class="topbar-in">
@@ -1266,7 +1307,7 @@
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="1"/><circle cx="12" cy="5" r="1"/><circle cx="12" cy="19" r="1"/></svg>
   </button>
   <div class="exportwrap" id="exportWrap" style="display:none">
-    <button class="btn" id="exportBtn">
+    <button class="btn" id="exportBtn" title="Export">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
       Export
     </button>
@@ -1649,6 +1690,16 @@
     <div id="prodBody"></div>
   </section>
 
+
+  <!-- ============ SALES CHANGE ============ -->
+  <section class="dash" id="dropDash">
+    <div class="page-head">
+      <h2 class="tHead">Why sales changed</h2>
+      <p class="page-sub">Two periods of Business Reports, compared country by country. Each change is split into visits, conversion and price, and every product that fell gets a reason and a fix.</p>
+    </div>
+    <div id="dropTop"></div>
+    <div id="dropBody"></div>
+  </section>
 
   <!-- ============ SALES vs RETURNS ============ -->
   <section class="dash" id="svrDash">
@@ -3021,8 +3072,10 @@ function mapColumns(aoa){
     usp:find([h=>h.includes('unitsessionpercentage')&&notB2B(h), h=>h.includes('unitsession')&&notB2B(h), h=>h.includes('conversion')&&notB2B(h)]),
     sales:find([h=>h.includes('orderedproductsales')&&notB2B(h), h=>h.includes('orderedproductsales'), h=>h.includes('productsales')&&notB2B(h), h=>h.includes('sales')&&!h.includes('velocity')&&notB2B(h)]),
     orders:find([h=>h.includes('totalorderitems')&&notB2B(h), h=>h.includes('orderitems')&&notB2B(h), h=>h.includes('totalorders')]),
-    sessions:find([h=>h.includes('sessions')&&h.includes('total')&&notB2B(h), h=>h==='sessions', h=>h.includes('sessions')&&notB2B(h)])
+    sessions:find([h=>h.includes('sessions')&&h.includes('total')&&notB2B(h), h=>h==='sessions', h=>h.includes('sessions')&&notB2B(h)]),
+    bb:find([h=>(h.includes('buybox')||h.includes('featuredoffer'))&&notB2B(h)])
   };
+  const curOf=v=>{const t=String(v==null?'':v);return /\u20AC|eur/i.test(t)?'EUR':/\u00A3|gbp/i.test(t)?'GBP':/z\u0142|pln/i.test(t)?'PLN':/sek|kr/i.test(t)?'SEK':/\u20BA|try|tl/i.test(t)?'TRY':/aed/i.test(t)?'AED':/sar/i.test(t)?'SAR':/c\$|cad/i.test(t)?'CAD':/\$|usd/i.test(t)?'USD':'';};
   if(col.units<0 && col.sales<0)
     throw new Error("Couldn't find the sales columns. This needs an Amazon 'Sales & Traffic by Child Item' report with Units Ordered and Ordered Product Sales.");
   const rows=[];
@@ -3037,7 +3090,9 @@ function mapColumns(aoa){
     const orders=col.orders>=0?toInt(r[col.orders]):0;
     let sessions=col.sessions>=0?toInt(r[col.sessions]):null;
     if(sessions==null) sessions = usp>0 ? Math.round(units/(usp/100)) : null;
-    rows.push({asin,title,units,sales,usp,orders,sessions});
+    const bb=col.bb>=0&&String(r[col.bb]==null?'':r[col.bb]).trim()!==''?toPct(r[col.bb]):null;
+    const cur=col.sales>=0?curOf(r[col.sales]):'';
+    rows.push(Object.assign({asin,title,units,sales,usp,orders,sessions,bb},cur?{cur}:{}));
   }
   if(!rows.length) throw new Error("No product rows found below the header.");
   return {rows, hadSessions: col.sessions>=0};
@@ -3222,7 +3277,7 @@ function refreshViewSwitch(){
   }else{rw.style.display='none';rm.innerHTML='<div class="rep-empty">No reports loaded yet.</div>';}
 }
 
-const DEC_SECTION={today:'todayDash',actions:'actionsDash',leaks:'leaksDash',growth:'growthDash',iq:'iqDash',products:'productsDash',reimb:'reimbDash',ask:'askDash',svr:'svrDash',guide:'guideDash'};
+const DEC_SECTION={today:'todayDash',actions:'actionsDash',leaks:'leaksDash',growth:'growthDash',iq:'iqDash',products:'productsDash',reimb:'reimbDash',ask:'askDash',svr:'svrDash',guide:'guideDash',drop:'dropDash'};
 function render(){
   setTimeout(pcAnimate,0);
   const anyData=DB.periods.length||(DB.returns||[]).length||(DB.ads||[]).length||(DB.inventory||[]).length||coverageActive()||!!DATASET;
@@ -4050,7 +4105,7 @@ function drawInsCharts(I){
     options:baseOpts({plugins:{legend:{display:false},tooltip:{callbacks:{title:c=>c[0].label+' discount',label:c=>{const x=db[c.dataIndex];return [fUSD(x.profit)+' profit',fUSD(x.sales)+' sales · '+num(x.n)+' orders'];}}}},scales:{y:{ticks:{callback:money,font:{size:10}},grid:{color:'rgba(32,35,30,.05)'}},x:{grid:{display:false},ticks:{font:{size:10.5}}}}})});
 }
 
-function showEmpty(){setTimeout(pcAnimate,0);$('#empty').style.display='block';{const g=document.getElementById('guideEmpty');if(g&&!g.innerHTML)g.innerHTML=GUIDE_HTML;}['todayDash','actionsDash','leaksDash','growthDash','iqDash','productsDash','askDash','reimbDash','svrDash','guideDash'].forEach(id=>{const e=document.getElementById(id);if(e)e.classList.remove('on');});$('#navMain').style.display='none';$('#reportsWrap').style.display='none';$('#dash').classList.remove('on');$('#returnsDash').classList.remove('on');$('#adsDash').classList.remove('on');$('#invDash').classList.remove('on');$('#ledgerDash').classList.remove('on');$('#coverageDash').classList.remove('on');$('#insightsDash').classList.remove('on');$('#periodSelWrap').style.display='none';$('#manageBtn').style.display='none';$('#exportWrap').style.display='none';$('#viewSwitch').style.display='none';}
+function showEmpty(){setTimeout(pcAnimate,0);$('#empty').style.display='block';{const g=document.getElementById('guideEmpty');if(g&&!g.innerHTML)g.innerHTML=GUIDE_HTML;}['todayDash','actionsDash','leaksDash','growthDash','iqDash','productsDash','askDash','reimbDash','svrDash','guideDash','dropDash'].forEach(id=>{const e=document.getElementById(id);if(e)e.classList.remove('on');});$('#navMain').style.display='none';$('#reportsWrap').style.display='none';$('#dash').classList.remove('on');$('#returnsDash').classList.remove('on');$('#adsDash').classList.remove('on');$('#invDash').classList.remove('on');$('#ledgerDash').classList.remove('on');$('#coverageDash').classList.remove('on');$('#insightsDash').classList.remove('on');$('#periodSelWrap').style.display='none';$('#manageBtn').style.display='none';$('#exportWrap').style.display='none';$('#viewSwitch').style.display='none';}
 
 /* ---------- shipment planner dashboard ---------- */
 let lastP=null;
@@ -4072,6 +4127,7 @@ function downloadBlob(name,type,content){
 }
 async function exportCSV(){
   if(DB.view==='svr'){exportSvrCSV();return;}
+  if(DB.view==='drop'){exportDropCSV();return;}
   if(DB.view==='returns'){
     const cur=(DB.returns||[]).find(p=>p.id===DB.currentReturnsId);if(!cur)return;
     const R=computeReturns(cur.rows,curSalesRows());
@@ -4180,6 +4236,7 @@ async function restoreFrom(file){
 
 function smartLabel(name){
   name=(name||'').replace(/\.(xlsx|xls|xlsm|csv|tsv|txt)$/i,'');
+  if(/^business\s*report/i.test(name))return '';
   const m=name.match(/(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{2,4})/);
   if(m){const mo=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];let mi=+m[1]-1;if(mi<0||mi>11)mi=0;return `${mo[mi]} ${m[3].length===2?'20'+m[3]:m[3]}`;}
   return name||('Period '+(DB.periods.length+1));
@@ -4320,6 +4377,8 @@ async function processNextFile(){
 
 function commitPending(){
   if(!pending)return;
+  if(pending.type==='sales'&&!($('#mLabel').value||'').trim()){
+    toast('Type the period this report covers, e.g. Sep 2026');const l=$('#mLabel');if(l){l.focus();l.classList.add('need');}return;}
   const label=($('#mLabel').value||'').trim()||smartLabel(pending.fileName);
   const isCoverage=(pending.type==='productlist'||pending.type==='adgroup');
   let country=($('#mCountry').value||'').trim();
@@ -5833,6 +5892,7 @@ function applyBulkCosts(text){
 /* ---------- decision-view registry & wiring ---------- */
 const DECISION_VIEWS={
   today:{label:'Overview',icon:'\u2600'},
+  drop:{label:'Sales change',icon:'\u2198'},
   svr:{label:'Sales vs Returns',icon:'\u21C4'},
   actions:{label:'Actions',icon:'\u2713'},
   leaks:{label:'Money Leaks',icon:'\u25BC'},
@@ -5844,7 +5904,7 @@ const DECISION_VIEWS={
   guide:{label:'Report guide',icon:'i'}
 };
 /* tabs shown in the top bar; the rest stay reachable from links on Overview */
-const NAV_KEYS=['today','svr','iq','products','reimb','guide'];
+const NAV_KEYS=['today','drop','svr','iq','products','reimb','guide'];
 const DECISION_KEYS=Object.keys(DECISION_VIEWS);
 function isDecisionView(v){return DECISION_KEYS.includes(v);}
 function renderDecision(v){
@@ -5858,6 +5918,7 @@ function renderDecision(v){
   else if(v==='reimb')renderReimb();
   else if(v==='ask')renderAsk();
   else if(v==='svr')renderSvr();
+  else if(v==='drop')renderDrop();
   else if(v==='guide')renderGuide();
 }
 
@@ -7446,8 +7507,16 @@ const GUIDE_HTML=`
         <li>Add unit costs under <b>Costs</b> for real profit figures — otherwise an assumed margin is used and labelled.</li>
         <li>Everything stays in your browser. Nothing is uploaded anywhere.</li></ul></div></li>
   </ol>
+  <div class="gd-drop"><h4>To find out why sales dropped</h4>
+    <ol>
+      <li>Download the <b>Detail Page Sales and Traffic By Child Item</b> report (step 1) <b>twice for every marketplace</b>: once for a period before the drop (e.g. 1&ndash;30 Sep 2026) and once for the recent period (e.g. the last 30 days).</li>
+      <li>When uploading, type the period name &mdash; use the same two names for every country (e.g. <i>Sep 2026</i> and <i>Last 30 days</i>) &mdash; and pick the country. Amazon names every file by its download date, so the tool asks for the period instead of guessing.</li>
+      <li>Add the <b>FBA Inventory</b> report (step 3) so stockouts are spotted, and optionally the <b>Sponsored Products</b> report (step 5) for both periods so ad changes show up.</li>
+      <li>Open the <b>Sales change</b> tab. Choose Before and After at the top; if a period isn't a whole month, set its number of days there.</li>
+    </ol></div>
   <div class="gd-tabs"><h4>What each tab shows</h4>
     <dl><dt>Overview</dt><dd>Business health and the few things that need attention first.</dd>
+      <dt>Sales change</dt><dd>Which country's sales fell (or rose) between two periods, and whether visits, conversion, price, Buy Box or stock caused it.</dd>
       <dt>Sales vs Returns</dt><dd>Every product's sales lined up against its returns, with the return rate, money lost, reasons and plain-language insights.</dd>
       <dt>Inventory</dt><dd>Days of cover across Amazon and 3PL stock, stockout dates and excess.</dd>
       <dt>Products</dt><dd>One row per product with its full picture.</dd>
@@ -7456,6 +7525,340 @@ const GUIDE_HTML=`
 </div>`;
 function renderGuide(){const b=$('#guideBody');if(b&&!b.innerHTML)b.innerHTML=GUIDE_HTML;}
 
+
+/* ==========================================================================
+   SALES CHANGE — compares two periods of Business Reports country by country,
+   splits each change into visits × conversion × price (exact log-mean split),
+   and gives every product that fell a reason and a next step.
+   ========================================================================== */
+let dropState={before:null,after:null,country:'all',reason:'all',shown:25};
+const FX_DEFAULT={EUR:1,GBP:1.17,SEK:0.087,PLN:0.23,USD:0.92,TRY:0.027,CAD:0.66,AED:0.25,SAR:0.245};
+const MARKET_CUR={UK:'GBP',SE:'SEK',PL:'PLN',TR:'TRY',US:'USD',CA:'CAD'};
+const MONTHS=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
+
+function dropFx(){const f=Object.assign({},FX_DEFAULT,(DB.settings&&DB.settings.fx)||{});return f;}
+function dropCur(p){const r=(p.rows||[]).find(x=>x.cur);if(r)return r.cur;return MARKET_CUR[normMarket(p.country)]||'EUR';}
+function fE(n){const a=Math.abs(n);const s=(n<0?'−':'')+'€';return s+(a>=10000?Math.round(a/1000)+'k':Math.round(a).toLocaleString('en-US'));}
+function fE0(n){return (n<0?'−':'')+'€'+Math.round(Math.abs(n)).toLocaleString('en-US');}
+function sgnPct(n){return n==null||!isFinite(n)?'—':(n>0?'+':n<0?'−':'')+Math.abs(n).toFixed(1)+'%';}
+function labelDate(l){
+  const s=String(l||'').toLowerCase();const y=(s.match(/20\d{2}/)||[])[0];
+  const mi=MONTHS.findIndex(m=>s.includes(m));
+  if(mi<0)return null;
+  return new Date(+(y||new Date().getFullYear()),mi,1);
+}
+function dropLabels(){
+  const g={};
+  (DB.periods||[]).forEach(p=>{const k=p.label||'';if(!g[k])g[k]={label:k,added:p.added,date:labelDate(k)};g[k].added=Math.min(g[k].added,p.added);});
+  return Object.values(g).sort((a,b)=>(a.date&&b.date)?a.date-b.date:a.added-b.added).map(x=>x.label);
+}
+function labelDays(l){
+  const set=(DB.settings&&DB.settings.labelDays||{})[l];if(set>0)return +set;
+  const d=labelDate(l);
+  if(d){const now=new Date();const end=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();
+    if(d.getFullYear()===now.getFullYear()&&d.getMonth()===now.getMonth())return Math.max(1,now.getDate()-1);
+    return end;}
+  return S().periodDays||30;
+}
+function pickPeriod(label,market){
+  const L=(DB.periods||[]).filter(p=>(p.label||'')===label&&normMarket(p.country)===market).sort((a,b)=>a.added-b.added);
+  return L[L.length-1]||null;
+}
+function pickAds(label,market){
+  const L=(DB.ads||[]).filter(p=>(p.label||'')===label&&normMarket(p.country)===market).sort((a,b)=>a.added-b.added);
+  return L[L.length-1]||null;
+}
+function invFor(market){
+  // latest FBA (not 3PL) snapshot for this market, else any FBA snapshot (EU stock is often pooled)
+  const fba=(DB.inventory||[]).filter(x=>!x.is3pl).sort((a,b)=>a.added-b.added);
+  const own=fba.filter(x=>normMarket(x.country)===market);
+  const inv=own[own.length-1]||fba[fba.length-1];
+  if(!inv)return null;
+  const m={};inv.rows.forEach(r=>{if(r.asin)m[r.asin]=(m[r.asin]||0)+(r.avail||0);});
+  return m;
+}
+// exact additive split of a change in S = V*C*P (log-mean Divisia)
+function lmdi(s0,s1,f0,f1){
+  const L=(a,b)=>a===b?a:(a-b)/(Math.log(a)-Math.log(b));
+  if(!(s0>0&&s1>0))return null;
+  const w=L(s1,s0);
+  return f0.map((x,i)=>(x>0&&f1[i]>0)?w*Math.log(f1[i]/x):0);
+}
+function aggRows(rows){
+  let sales=0,units=0,sess=0,bbN=0,bbD=0,hasSess=false;
+  rows.forEach(r=>{sales+=r.sales||0;units+=r.units||0;
+    if(r.sessions!=null){sess+=r.sessions;hasSess=true;}
+    if(r.bb!=null&&r.sessions>0){bbN+=r.bb*r.sessions;bbD+=r.sessions;}});
+  return {sales,units,sess:hasSess?sess:null,bb:bbD>0?bbN/bbD:null};
+}
+const DROP_REASON={
+  oos:{label:'Out of stock',fix:'Restock and check inbound shipments. Ranking takes a while to recover after a stockout, so a short ad push once stock lands helps.'},
+  novis:{label:'No visits',fix:'The listing may be inactive or suppressed. Check Inventory → Manage All Inventory for suppressed or inactive listings, and that the offer is live.'},
+  stopped:{label:'Stopped selling',fix:'Visits continue but nothing sells. Check the price against competitors, recent reviews, and whether the offer still wins the Buy Box.'},
+  buybox:{label:'Lost Buy Box',fix:'Another seller, or a price above the Featured Offer price, is taking the Buy Box. Check the offer listing and Pricing Health.'},
+  traffic:{label:'Fewer visits',fix:'Fewer shoppers reached the page. Check ad campaigns (paused, budget cut, bids), keyword rank, lost badges and seasonality.'},
+  conv:{label:'Lower conversion',fix:'Shoppers still arrive but buy less. Check price vs competitors, rating and new reviews, main image, and the delivery promise.'},
+  price:{label:'Lower selling price',fix:'Average price per unit fell. Discounts or coupons cut revenue more than they added units.'},
+  gone:{label:'Not in latest report',fix:'The product is missing from the later report entirely — check it is still listed in this marketplace.'}
+};
+
+function buildDrop(){
+  const labels=dropLabels();
+  if(labels.length<2)return {labels,ready:false};
+  const A=labels.includes(dropState.after)?dropState.after:labels[labels.length-1];
+  let B=labels.includes(dropState.before)&&dropState.before!==A?dropState.before:labels[Math.max(0,labels.indexOf(A)-1)];
+  if(B===A)B=labels.find(l=>l!==A);
+  const fx=dropFx(),dB=labelDays(B),dA=labelDays(A);
+  const markets=[...new Set((DB.periods||[]).filter(p=>p.label===A||p.label===B).map(p=>normMarket(p.country)))];
+  const countries=[],products=[];
+  markets.forEach(mk=>{
+    const pB=pickPeriod(B,mk),pA=pickPeriod(A,mk);
+    const cur=dropCur(pA||pB),rate=fx[cur]||1;
+    const name=(typeof MARKET_NAME!=='undefined'&&MARKET_NAME[mk])||mk||'Unassigned';
+    const per=(x,d)=>x*rate*30/d;      // to EUR per 30 days
+    const gB=pB?aggRows(pB.rows):null,gA=pA?aggRows(pA.rows):null;
+    const c={market:mk,name,cur,rate,pB,pA,status:pB&&pA?'both':pB?'beforeOnly':'afterOnly',
+      sB:gB?per(gB.sales,dB):0,sA:gA?per(gA.sales,dA):0,gB,gA};
+    c.delta=c.sA-c.sB;c.pct=c.sB>0?c.delta/c.sB*100:null;
+    if(c.status==='both'){
+      const vB=gB.sess!=null?gB.sess*30/dB:null,vA=gA.sess!=null?gA.sess*30/dA:null;
+      c.visB=vB;c.visA=vA;c.visPct=vB>0&&vA!=null?(vA-vB)/vB*100:null;
+      c.convB=gB.sess>0?gB.units/gB.sess*100:null;c.convA=gA.sess>0?gA.units/gA.sess*100:null;
+      c.priceB=gB.units>0?gB.sales/gB.units:null;c.priceA=gA.units>0?gA.sales/gA.units:null;
+      c.pricePct=c.priceB>0&&c.priceA!=null?(c.priceA-c.priceB)/c.priceB*100:null;
+      c.bbB=gB.bb;c.bbA=gA.bb;
+      c.drv=[0,0,0,0];c.drvOk=gB.sess!=null&&gA.sess!=null;   // visits, conversion, price, stock-outs
+      // ads
+      const aB=pickAds(B,mk),aA=pickAds(A,mk);
+      if(aB&&aA){const sp=(p,d)=>p.rows.reduce((s,r)=>s+(r.cost||0),0)*rate*30/d,as=(p,d)=>p.rows.reduce((s,r)=>s+(r.sales||0),0)*rate*30/d;
+        c.ads={spendB:sp(aB,dB),spendA:sp(aA,dA),salesB:as(aB,dB),salesA:as(aA,dA)};}
+      // products
+      const inv=invFor(mk);
+      const m={};
+      const add=(rows,k)=>rows.forEach(r=>{const key=r.asin||r.title;if(!key)return;
+        if(!m[key])m[key]={asin:r.asin,title:r.title,B:{sales:0,units:0,sess:null,bb:null},A:{sales:0,units:0,sess:null,bb:null},inB:false,inA:false};
+        const o=m[key][k];o.sales+=r.sales||0;o.units+=r.units||0;if(r.sessions!=null)o.sess=(o.sess||0)+r.sessions;if(r.bb!=null)o.bb=r.bb;
+        m[key][k==='B'?'inB':'inA']=true;if(!m[key].title&&r.title)m[key].title=r.title;});
+      add(pB.rows,'B');add(pA.rows,'A');
+      Object.values(m).forEach(p=>{
+        const sB=per(p.B.sales,dB),sA=per(p.A.sales,dA),d=sA-sB;
+        const vB=p.B.sess!=null?p.B.sess*30/dB:null,vA=p.A.sess!=null?p.A.sess*30/dA:null;
+        const stock=inv&&p.asin?inv[p.asin]:null;
+        const x={market:mk,country:name,asin:p.asin,title:p.title,sB,sA,delta:d,
+          visB:vB,visA:vA,visPct:vB>0&&vA!=null?(vA-vB)/vB*100:null,
+          convB:p.B.sess>0?p.B.units/p.B.sess*100:null,convA:p.A.sess>0?p.A.units/p.A.sess*100:null,
+          bbB:p.B.bb,bbA:p.A.bb,stock,reason:null};
+        // exact split of this product's change, summed into the country drivers
+        const e=(vB>0&&vA>0&&p.B.units>0&&p.A.units>0)?lmdi(sB,sA,[vB,p.B.units/p.B.sess,p.B.sales/p.B.units],[vA,p.A.units/p.A.sess,p.A.sales/p.A.units]):null;
+        if(stock===0&&d<0)c.drv[3]+=d;
+        else if(e){c.drv[0]+=e[0];c.drv[1]+=e[1];c.drv[2]+=e[2];}
+        else if(!(sB>0)||!p.inB)c.drv[0]+=d;
+        else if(!(vA>0))c.drv[0]+=d;
+        else c.drv[1]+=d;
+        if(d<0){
+          if(!p.inA)x.reason='gone';
+          else if(sA<=0){x.reason=stock===0?'oos':!(vA>0)?'novis':'stopped';}
+          else if(x.bbB!=null&&x.bbA!=null&&x.bbB-x.bbA>=15)x.reason='buybox';
+          else if(stock===0)x.reason='oos';
+          else{
+            if(e){const k=['traffic','conv','price'][e.indexOf(Math.min(...e))];x.reason=k;x.fx3=e;}
+            else x.reason=vB>0&&vA!=null&&vA<vB?'traffic':'conv';
+          }
+        }
+        if(Math.abs(d)>0.5||sB>0||sA>0)products.push(x);
+      });
+    }
+    countries.push(c);
+  });
+  const both=countries.filter(c=>c.status==='both');
+  const totB=both.reduce((a,c)=>a+c.sB,0),totA=both.reduce((a,c)=>a+c.sA,0);
+  const loss=both.filter(c=>c.delta<0).reduce((a,c)=>a+c.delta,0);
+  both.forEach(c=>{c.share=c.delta<0&&loss<0?c.delta/loss*100:null;});
+  countries.sort((a,b)=>(a.status==='both'?0:1)-(b.status==='both'?0:1)||a.delta-b.delta);
+  const byReason={};
+  products.filter(p=>p.delta<0&&p.reason).forEach(p=>{const r=byReason[p.reason]||(byReason[p.reason]={key:p.reason,loss:0,n:0});r.loss+=p.delta;r.n++;});
+  return {ready:true,labels,A,B,dA,dB,countries,both,products,totB,totA,loss,
+    reasons:Object.values(byReason).sort((a,b)=>a.loss-b.loss),
+    missingFx:[...new Set(countries.map(c=>c.cur))].filter(c=>c!=='EUR')};
+}
+
+function dropInsights(D){
+  const out=[],both=D.both;
+  if(!both.length)return out;
+  const ch=D.totB>0?(D.totA-D.totB)/D.totB*100:null;
+  out.push({t:ch<-3?'crit':ch>3?'good':'info',
+    h:`Sales ${ch<0?'fell':'rose'} ${Math.abs(ch).toFixed(1)}% across ${both.length} marketplace${both.length===1?'':'s'}`,
+    b:`From ${fE(D.totB)} to ${fE(D.totA)} a month (30-day rate, in euros) between <b>${esc(D.B)}</b> and <b>${esc(D.A)}</b>.`});
+  const losers=both.filter(c=>c.delta<0).sort((a,b)=>a.delta-b.delta);
+  if(losers.length){
+    const w=losers[0];
+    out.push({t:'crit',h:`${esc(w.name)} is hit hardest`,
+      b:`It lost ${fE(-w.delta)} a month (${sgnPct(w.pct)}), ${Math.round(w.share||0)}% of the total drop.`+
+        (losers.length>1?` Next: ${losers.slice(1,3).map(c=>`${esc(c.name)} ${fE(-c.delta)} (${sgnPct(c.pct)})`).join(', ')}.`:'')});
+    const worstPct=[...losers].filter(c=>c.sB>=200).sort((a,b)=>a.pct-b.pct)[0];
+    if(worstPct&&worstPct!==w)out.push({t:'warn',h:`Steepest fall in percentage terms: ${esc(worstPct.name)}`,
+      b:`${sgnPct(worstPct.pct)} — a smaller market, but it has lost the biggest share of its own sales.`});
+    losers.slice(0,3).forEach(c=>{
+      if(!c.drv||!c.drvOk)return;
+      const names=['fewer visits','lower conversion','lower prices','products out of stock'];
+      const neg=c.drv.map((v,i)=>[v,i]).filter(x=>x[0]<0).sort((a,b)=>a[0]-b[0]);
+      if(!neg.length)return;
+      const main=neg[0][1];
+      const detail=main===0?`Visits ${sgnPct(c.visPct)} (${Math.round(c.visB).toLocaleString()} → ${Math.round(c.visA).toLocaleString()} a month) while conversion went ${c.convB.toFixed(1)}% → ${c.convA.toFixed(1)}%.`
+        :main===1?`Conversion fell from ${c.convB.toFixed(1)}% to ${c.convA.toFixed(1)}% while visits moved ${sgnPct(c.visPct)}. Shoppers are coming but buying less.`
+        :main===2?`Selling prices on the same products fell. Check discounts, coupons and price changes.`
+        :`Products with zero stock in the latest inventory report stopped or slowed selling.`;
+      out.push({t:'warn',h:`${esc(c.name)}: mostly ${names[main]}`,b:`${names[main][0].toUpperCase()+names[main].slice(1)} explains ${fE(-neg[0][0])} of the ${fE(-c.delta)} monthly loss. ${detail}`+
+        (c.bbB!=null&&c.bbA!=null&&c.bbB-c.bbA>=3?` Buy Box share also slipped from ${c.bbB.toFixed(0)}% to ${c.bbA.toFixed(0)}%.`:'')+
+        (c.ads&&c.ads.spendB>0?` Ad spend ${sgnPct((c.ads.spendA-c.ads.spendB)/c.ads.spendB*100)}, ad sales ${sgnPct(c.ads.salesB>0?(c.ads.salesA-c.ads.salesB)/c.ads.salesB*100:null)}.`:'')});
+    });
+  }
+  if(D.reasons.length){
+    const r=D.reasons[0],tot=D.reasons.reduce((a,x)=>a+x.loss,0);
+    out.push({t:'warn',h:`Biggest cause across products: ${DROP_REASON[r.key].label.toLowerCase()}`,
+      b:`${r.n} product${r.n===1?'':'s'} lost ${fE(-r.loss)} a month for this reason (${Math.round(r.loss/tot*100)}% of all product losses). ${DROP_REASON[r.key].fix}`});
+    const oos=D.reasons.find(x=>x.key==='oos');
+    if(oos&&oos!==r)out.push({t:'crit',h:`Stockouts cost ${fE(-oos.loss)} a month`,b:`${oos.n} product${oos.n===1?' is':'s are'} out of stock in the latest inventory report and stopped or slowed selling. Restocking these is the fastest fix.`});
+  }
+  const winners=both.filter(c=>c.delta>0).sort((a,b)=>b.delta-a.delta);
+  if(winners.length)out.push({t:'good',h:`Growing: ${winners.slice(0,3).map(c=>esc(c.name)).join(', ')}`,
+    b:winners.slice(0,3).map(c=>`${esc(c.name)} +${fE(c.delta)} (${sgnPct(c.pct)})`).join(' · ')+'. Whatever is working there may transfer to the falling markets.'});
+  const miss=D.countries.filter(c=>c.status!=='both');
+  if(miss.length)out.push({t:'info',h:`${miss.length} marketplace${miss.length===1?' has':'s have'} only one period loaded`,
+    b:miss.map(c=>`${esc(c.name)} (only ${esc(c.status==='beforeOnly'?D.B:D.A)})`).join(', ')+'. Load the matching Business Report for the other period to include '+(miss.length===1?'it':'them')+' — they are left out of the totals, not counted as a drop.'});
+  if(D.missingFx.length)out.push({t:'info',h:'Mixed currencies converted to euros',b:`${D.missingFx.join(', ')} figures are converted at fixed rates you can edit under <b>Currency rates</b>. Percentages per country don't depend on the rate.`});
+  return out;
+}
+
+function dropApply(D){
+  let L=D.products.filter(p=>p.delta<0);
+  if(dropState.country!=='all')L=L.filter(p=>p.market===dropState.country);
+  if(dropState.reason!=='all')L=L.filter(p=>p.reason===dropState.reason);
+  return L.sort((a,b)=>a.delta-b.delta);
+}
+
+function renderDrop(){
+  const D=buildDrop();
+  const top=$('#dropTop'),body=$('#dropBody');
+  if(!D.ready){
+    top.innerHTML='';
+    body.innerHTML=`<div class="drop-empty"><h3>Load two periods to compare</h3>
+      <p>This page needs the <b>Detail Page Sales and Traffic By Child Item</b> Business Report for at least two periods &mdash; one from before sales dropped and one from after &mdash; for each marketplace you sell in.</p>
+      <ol><li>Download each marketplace's report for the earlier period (for example 1&ndash;30 Sep 2026) and for the recent period (for example 25 Oct &ndash; 23 Nov 2026).</li>
+      <li>When you upload, type the <b>period name</b> (for example <i>Sep 2026</i> and <i>Last 30 days</i>) and pick the <b>country</b>. Use exactly the same period name for every country.</li></ol>
+      <p>The <button class="lnk" data-goto="guide">Report guide</button> has the full steps.</p></div>`;
+    return;
+  }
+  dropState.after=D.A;dropState.before=D.B;
+  const opt=(v,cur)=>`<option value="${esc(v).replace(/"/g,'&quot;')}"${v===cur?' selected':''}>${esc(v)}</option>`;
+  const fx=dropFx(),curs=[...new Set(D.countries.map(c=>c.cur))].filter(c=>c!=='EUR');
+  const ch=D.totB>0?(D.totA-D.totB)/D.totB*100:null;
+  const worst=D.both.filter(c=>c.delta<0).sort((a,b)=>a.delta-b.delta)[0];
+  top.innerHTML=`
+    <div class="tbar drop-ctl">
+      <label class="fsel">Before<select id="dropB">${D.labels.map(l=>opt(l,D.B)).join('')}</select></label>
+      <label class="fsel">After<select id="dropA">${D.labels.map(l=>opt(l,D.A)).join('')}</select></label>
+      <label class="fsel">Days in "${esc(short(D.B,14))}"<input type="number" min="1" max="366" class="drop-days" data-l="${esc(D.B).replace(/"/g,'&quot;')}" value="${D.dB}"></label>
+      <label class="fsel">Days in "${esc(short(D.A,14))}"<input type="number" min="1" max="366" class="drop-days" data-l="${esc(D.A).replace(/"/g,'&quot;')}" value="${D.dA}"></label>
+      ${curs.length?`<details class="drop-fx"><summary>Currency rates</summary>${curs.map(c=>`<label>1 ${c} = €<input type="number" step="0.001" class="drop-fxin" data-c="${c}" value="${fx[c]||1}"></label>`).join('')}</details>`:''}
+    </div>
+    <div class="svr-kpis drop-kpis">
+      <div class="svr-k"><span>Sales before</span><b>${fE(D.totB)}</b><em>a month, ${esc(short(D.B,18))}</em></div>
+      <div class="svr-k"><span>Sales after</span><b>${fE(D.totA)}</b><em>a month, ${esc(short(D.A,18))}</em></div>
+      <div class="svr-k main ${ch==null?'':ch<-3?'k-crit':ch>3?'k-good':'k-warn'}"><span>Change</span><b>${sgnPct(ch)}</b><em>${fE(D.totA-D.totB)} a month</em></div>
+      <div class="svr-k"><span>Hit hardest</span><b class="drop-wk">${worst?esc(worst.name):'—'}</b><em>${worst?`${fE(worst.delta)} · ${sgnPct(worst.pct)}`:'no market fell'}</em></div>
+    </div>`;
+
+  const I=dropInsights(D);
+  const maxAbs=Math.max(1,...D.both.map(c=>Math.max(c.sB,c.sA)));
+  const effMax=Math.max(1,...D.both.filter(c=>c.drvOk).map(c=>Math.max(c.drv.filter(x=>x<0).reduce((a,x)=>a-x,0),c.drv.filter(x=>x>0).reduce((a,x)=>a+x,0))));
+  const seg=(v,cls,lbl)=>v?`<i class="${cls} ${v<0?'neg':'pos'}" style="width:${Math.abs(v)/effMax*100}%" title="${lbl}: ${fE(v)} a month"></i>`:'';
+  const countryRows=D.countries.map(c=>{
+    if(c.status!=='both')return `<tr class="drop-miss"><td><b>${esc(c.name)}</b></td><td colspan="8"><span class="cmp-tag">only ${esc(c.status==='beforeOnly'?D.B:D.A)} loaded</span></td></tr>`;
+    const f=c.drvOk?c.drv:null;
+    const main=f?['Visits','Conversion','Price','Stock-outs'][f.indexOf(c.delta<0?Math.min(...f):Math.max(...f))]:'—';
+    return `<tr data-dropc="${esc(c.market)}">
+      <td><b>${esc(c.name)}</b>${c.cur!=='EUR'?` <span class="dim">${c.cur}</span>`:''}</td>
+      <td><div class="drop-pair"><i style="width:${c.sB/maxAbs*100}%"></i><s style="width:${c.sA/maxAbs*100}%"></s></div>
+        <div class="drop-pv">${fE(c.sB)} → <b>${fE(c.sA)}</b></div></td>
+      <td class="mono"><b class="${c.delta<0?'a-crit':'a-good'}">${sgnPct(c.pct)}</b><div class="dim">${fE(c.delta)}</div></td>
+      <td class="mono">${c.share!=null?Math.round(c.share)+'%':'–'}</td>
+      <td class="mono ${c.visPct<-5?'a-crit':c.visPct>5?'a-good':''}">${sgnPct(c.visPct)}</td>
+      <td class="mono">${c.convB!=null&&c.convA!=null?`${c.convB.toFixed(1)}% → <b class="${c.convA<c.convB-0.3?'a-crit':c.convA>c.convB+0.3?'a-good':''}">${c.convA.toFixed(1)}%</b>`:'–'}</td>
+      <td class="mono ${c.pricePct<-3?'a-crit':''}">${sgnPct(c.pricePct)}</td>
+      <td class="mono">${c.bbB!=null&&c.bbA!=null?`${c.bbB.toFixed(0)}% → <b class="${c.bbA<c.bbB-3?'a-crit':''}">${c.bbA.toFixed(0)}%</b>`:'–'}</td>
+      <td><div class="drop-eff">${f?`<div class="drop-eff-n"><span class="h l">${[[f[3],'e-s','Stock-outs'],[f[2],'e-p','Price'],[f[1],'e-c','Conversion'],[f[0],'e-t','Visits']].filter(x=>x[0]<0).map(x=>seg(...x)).join('')}</span><span class="h r">${[[f[0],'e-t','Visits'],[f[1],'e-c','Conversion'],[f[2],'e-p','Price']].filter(x=>x[0]>0).map(x=>seg(...x)).join('')}</span></div>`:'<span class="dim">needs sessions</span>'}</div><div class="drop-main">${main}</div></td>
+    </tr>`;}).join('');
+
+  const L=dropApply(D),shown=L.slice(0,dropState.shown);
+  const rOpts=['all',...D.reasons.map(r=>r.key)];
+  body.innerHTML=`
+    ${I.length?`<div class="svr-ins">${I.map(x=>`<div class="svr-i i-${x.t}"><h4>${x.h}</h4><p>${x.b}</p></div>`).join('')}</div>`:''}
+    <div class="sec-head"><span class="sec-num">By country</span><div class="t">Which marketplace lost the most, and why</div>
+      <div class="d">All money is a 30-day rate in euros, so periods of different length compare fairly. The last column splits each change into
+        <span class="lg e-t"></span>visits, <span class="lg e-c"></span>conversion and <span class="lg e-p"></span>price and <span class="lg e-s"></span>stock-outs; bars left of the line are losses.</div></div>
+    <div class="panel" style="padding:4px 0;overflow-x:auto"><table class="tbl drop-tbl"><thead><tr>
+      <th>Country</th><th>Sales a month</th><th>Change</th><th>Share of drop</th><th>Visits</th><th>Conversion</th><th>Avg price</th><th>Buy Box</th><th>What drove it</th>
+    </tr></thead><tbody>${countryRows}</tbody></table></div>
+
+    ${D.reasons.length?`<div class="sec-head"><span class="sec-num">Causes</span><div class="t">Why products lost sales</div>
+      <div class="d">Every product that fell is given one main reason. Click a reason to see the fix.</div></div>
+    <div class="panel svr-rs">${D.reasons.map(r=>{const tot=D.reasons.reduce((a,x)=>a+x.loss,0);return `
+      <details class="svr-r"><summary><span class="svr-rl">${DROP_REASON[r.key].label}</span>
+        <span class="svr-rail"><i style="width:${Math.max(3,r.loss/D.reasons[0].loss*100)}%;background:var(--crit)"></i></span>
+        <span class="svr-rq">${fE(-r.loss)} <em>${Math.round(r.loss/tot*100)}%</em></span><span class="svr-ro">${r.n} product${r.n===1?'':'s'}</span></summary>
+        <p>${DROP_REASON[r.key].fix}</p></details>`;}).join('')}</div>`:''}
+
+    <div class="sec-head"><span class="sec-num">Products</span><div class="t">Products that lost the most</div>
+      <div class="d">Sorted by money lost a month. Visits and conversion come from the Business Report; stock comes from the latest FBA inventory report.</div></div>
+    <div class="tbar">
+      <label class="fsel">Country<select id="dropC"><option value="all">All countries</option>${D.both.map(c=>`<option value="${esc(c.market)}"${dropState.country===c.market?' selected':''}>${esc(c.name)}</option>`).join('')}</select></label>
+      <label class="fsel">Reason<select id="dropR">${rOpts.map(k=>`<option value="${k}"${dropState.reason===k?' selected':''}>${k==='all'?'All reasons':DROP_REASON[k].label}</option>`).join('')}</select></label>
+      <button class="btn tiny primary" id="dropExport">Export CSV</button>
+    </div>
+    <div class="rb-count">${shown.length} of ${L.length} products that fell</div>
+    <div style="overflow-x:auto"><table class="tbl drop-ptbl"><thead><tr>
+      <th>Product</th><th>Country</th><th>Before</th><th>After</th><th>Lost</th><th>Visits</th><th>Conversion</th><th>Buy Box</th><th>Stock now</th><th>Reason</th>
+    </tr></thead><tbody>
+    ${shown.map(p=>`<tr data-sku="${esc(p.asin||'')}" class="svr-row" title="${esc(DROP_REASON[p.reason]?DROP_REASON[p.reason].fix:'').replace(/"/g,'&quot;')}">
+      <td><div class="svr-pn">${esc(short(p.title||p.asin,58))}</div><div class="dim" style="font-size:11px">${esc(p.asin||'')}</div></td>
+      <td>${esc(p.country)}</td>
+      <td class="mono">${fE0(p.sB)}</td><td class="mono">${fE0(p.sA)}</td>
+      <td class="mono"><b class="a-crit">${fE0(p.delta)}</b></td>
+      <td class="mono ${p.visPct<-10?'a-crit':''}">${sgnPct(p.visPct)}</td>
+      <td class="mono">${p.convB!=null&&p.convA!=null?`${p.convB.toFixed(1)} → ${p.convA.toFixed(1)}%`:'–'}</td>
+      <td class="mono">${p.bbB!=null&&p.bbA!=null?`${p.bbB.toFixed(0)} → <b class="${p.bbA<p.bbB-10?'a-crit':''}">${p.bbA.toFixed(0)}%</b>`:'–'}</td>
+      <td class="mono">${p.stock==null?'<span class="dim">–</span>':p.stock===0?'<b class="a-crit">0</b>':num(p.stock)}</td>
+      <td><span class="drop-tag r-${p.reason}">${DROP_REASON[p.reason]?DROP_REASON[p.reason].label:'–'}</span></td></tr>`).join('')||'<tr><td colspan="10" class="none">No products fell under these filters.</td></tr>'}
+    </tbody></table></div>
+    ${L.length>shown.length?`<div class="today-cta"><button class="btn ghost" id="dropMore">Show ${Math.min(25,L.length-shown.length)} more</button></div>`:''}
+    <p class="cmp-foot">Sales are scaled to a 30-day rate using the days in each period, then converted to euros. Each product's change is split into visits, conversion and price;
+      together with stock-outs they add up exactly to each country's change. Hover a product for the suggested fix.</p>`;
+
+  const rr=()=>{dropState.shown=25;renderDrop();};
+  $('#dropB').onchange=e=>{dropState.before=e.target.value;rr();};
+  $('#dropA').onchange=e=>{dropState.after=e.target.value;rr();};
+  $('#dropC').onchange=e=>{dropState.country=e.target.value;rr();};
+  $('#dropR').onchange=e=>{dropState.reason=e.target.value;rr();};
+  document.querySelectorAll('.drop-days').forEach(i=>i.onchange=e=>{const v=+e.target.value;if(!(v>0))return;
+    DB.settings=DB.settings||{};DB.settings.labelDays=DB.settings.labelDays||{};DB.settings.labelDays[i.dataset.l]=v;dbSave(DB);rr();});
+  document.querySelectorAll('.drop-fxin').forEach(i=>i.onchange=e=>{const v=+e.target.value;if(!(v>0))return;
+    DB.settings=DB.settings||{};DB.settings.fx=DB.settings.fx||{};DB.settings.fx[i.dataset.c]=v;dbSave(DB);rr();});
+  document.querySelectorAll('tr[data-dropc]').forEach(tr=>tr.onclick=()=>{dropState.country=tr.dataset.dropc;rr();
+    const t=document.querySelector('.drop-ptbl');if(t)t.scrollIntoView({behavior:'smooth',block:'start'});});
+  $('#dropExport').onclick=exportDropCSV;
+  const m=$('#dropMore');if(m)m.onclick=()=>{dropState.shown+=25;renderDrop();};
+}
+
+function exportDropCSV(){
+  const D=buildDrop();if(!D.ready)return;
+  const q=s=>'"'+String(s==null?'':s).replace(/"/g,'""')+'"';
+  const lines=[['ASIN','Product','Country','Before (EUR/month)','After (EUR/month)','Change (EUR/month)','Visits change %','Conversion before %','Conversion after %','Buy Box before %','Buy Box after %','Stock now','Reason','Suggested fix'].map(q).join(',')];
+  dropApply(D).forEach(p=>lines.push([p.asin,p.title,p.country,p.sB.toFixed(2),p.sA.toFixed(2),p.delta.toFixed(2),p.visPct==null?'':p.visPct.toFixed(1),
+    p.convB==null?'':p.convB.toFixed(2),p.convA==null?'':p.convA.toFixed(2),p.bbB==null?'':p.bbB,p.bbA==null?'':p.bbA,p.stock==null?'':p.stock,
+    DROP_REASON[p.reason]?DROP_REASON[p.reason].label:'',DROP_REASON[p.reason]?DROP_REASON[p.reason].fix:''].map(q).join(',')));
+  downloadBlob('sales_change_'+D.B.replace(/\W+/g,'_')+'_vs_'+D.A.replace(/\W+/g,'_')+'.csv','text/csv;charset=utf-8','﻿'+lines.join('\r\n'));
+}
 
 /* ==========================================================================
    MOTION — one entrance per view change: slab sheen, staggered rise,
