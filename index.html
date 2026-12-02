@@ -197,7 +197,8 @@ table.t{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
 .tile .tv{margin-top:auto;padding-top:10px;border-top:1px solid var(--line-soft);display:flex;justify-content:space-between;align-items:flex-end;gap:8px}
 .tile .tv b{font-size:20px;font-weight:800;letter-spacing:-.03em}
 .tile .tv span{font-size:11.5px;color:var(--ink-faint);text-align:right}
-.tile .empty{color:var(--brass-ink);font-weight:700;font-size:13px}
+.tile .empty{color:var(--brass-ink);font-weight:700;font-size:13px;white-space:nowrap}
+.tile .tv:has(.empty){flex-direction:column;align-items:flex-start;gap:2px}.tile .tv:has(.empty) span:last-child{text-align:left}
 .drop{margin-top:22px;border-radius:18px;border:1.5px dashed rgba(30,58,102,.35);background:rgba(255,255,255,.55);padding:22px;text-align:center;color:var(--ink-soft);transition:background .2s,border-color .2s}
 .drop.on{background:rgba(30,58,102,.08);border-color:var(--onyx)}
 .drop b{color:var(--ink)}
@@ -241,6 +242,52 @@ table.t{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:#0F2341;color:#fff;padding:11px 18px;border-radius:12px;font-weight:600;font-size:13.5px;
   opacity:0;pointer-events:none;transition:all .3s;z-index:100;box-shadow:0 20px 40px -16px rgba(0,0,0,.6);max-width:90vw}
 .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+
+/* ---------- why (home infographic) ---------- */
+.why{margin-top:34px}
+.why-top{text-align:center;max-width:720px;margin:0 auto 22px}
+.why-top h2{margin:0;font-size:clamp(24px,3vw,32px);font-weight:800;letter-spacing:-.035em}
+.why-top p{margin:8px 0 0;color:var(--ink-soft);font-size:15px;line-height:1.55}
+.flow{list-style:none;margin:0 0 26px;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;position:relative}
+.flow::before{content:"";position:absolute;top:31px;left:12.5%;right:12.5%;height:2px;background:repeating-linear-gradient(90deg,var(--brass) 0 8px,transparent 8px 14px);z-index:0}
+.flow li{text-align:center;position:relative;z-index:1;padding:0 6px}
+.flow .fi{position:relative;width:62px;height:62px;margin:0 auto 10px;border-radius:50%;display:grid;place-items:center;color:#fff;
+  background:var(--veins),var(--slab);background-size:cover,auto;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 10px 22px -10px rgba(15,35,65,.8),0 0 0 6px var(--ground)}
+.flow .fi svg{width:26px;height:26px}
+.flow .fi b{position:absolute;top:-4px;right:-4px;width:22px;height:22px;border-radius:50%;background:linear-gradient(180deg,#EBD3A4,#C9A266);color:#2B1F0B;font-size:11.5px;display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.flow h3{margin:0;font-size:15px;font-weight:800}
+.flow p{margin:4px auto 0;font-size:12.5px;color:var(--ink-soft);line-height:1.5;max-width:220px}
+.why-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.wa{position:relative;overflow:hidden;background:var(--gloss);box-shadow:var(--sh);border-radius:20px;padding:20px 22px 18px}
+.wa::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--tc)}
+.wa header{display:flex;gap:14px;align-items:center}
+.wa .ic{flex:none;width:44px;height:44px;border-radius:13px;display:grid;place-items:center;color:#fff;background:var(--tc);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 8px 16px -8px var(--tc)}
+.wa .ic svg{width:22px;height:22px}
+.wa small{font-size:12px;font-weight:700;color:var(--tc)}
+.wa h3{margin:1px 0 0;font-size:17px;font-weight:800;letter-spacing:-.02em;line-height:1.25}
+.lever{margin:12px 0 14px;font-size:12.5px;color:var(--ink-soft);background:var(--surface-2);border-radius:10px;padding:7px 11px}
+.lever b{color:var(--ink)}
+.wa .cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.wa h4{margin:0 0 6px;font-size:12.5px;color:var(--ink-faint);font-weight:700}
+.wa ul{margin:0;padding-left:17px;font-size:13px;line-height:1.55;color:var(--ink-soft)}
+.wa ul li{margin-bottom:5px}
+.wa ul.act{list-style:none;padding:0}
+.wa ul.act li{display:flex;gap:7px;align-items:flex-start;color:var(--ink)}
+.wa ul.act svg{flex:none;width:15px;height:15px;margin-top:2px;color:var(--good)}
+.wa .lnk{margin-top:8px;font-size:13px}
+.routine{margin-top:16px;border-radius:20px;padding:22px 24px;background:var(--veins),var(--slab);background-size:cover,auto;color:#EEF2FA;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 26px 50px -30px rgba(10,26,51,.9);display:grid;grid-template-columns:minmax(200px,1fr) 3fr;gap:20px;align-items:center}
+.rt-h h3{margin:0;font-size:19px;font-weight:800;color:#fff;letter-spacing:-.02em}
+.rt-h p{margin:6px 0 0;font-size:13px;color:rgba(226,233,246,.8);line-height:1.5}
+.routine ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.routine button{width:100%;height:100%;text-align:left;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.07);color:#fff;border-radius:14px;padding:12px 13px;display:flex;flex-direction:column;gap:3px;transition:background .2s}
+.routine button:hover{background:rgba(255,255,255,.14)}
+.routine .n{width:22px;height:22px;border-radius:50%;background:linear-gradient(180deg,#EBD3A4,#C9A266);color:#2B1F0B;font-size:11.5px;font-weight:800;display:grid;place-items:center;margin-bottom:4px}
+.routine b{font-size:13.5px}.routine small{font-size:12px;color:rgba(226,233,246,.75)}
+@media (max-width:1000px){.routine{grid-template-columns:1fr}.routine ol{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:860px){.why-grid{grid-template-columns:1fr}.flow{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:22px}.flow::before{display:none}}
+@media (max-width:560px){.wa .cols{grid-template-columns:1fr}.routine ol{grid-template-columns:1fr}.wa{padding:18px}}
 
 /* motion */
 .rise{animation:rise .6s cubic-bezier(.2,.75,.25,1) both;animation-delay:var(--d,0ms)}
@@ -1052,7 +1099,7 @@ function homeHTML(){
       <h1>${any?'What do you want to look at?':'Welcome to Profit Compass'}</h1>
       <p>${any?'Pick an area. Each one has its own dashboard, filters and upload. The gold dot in the top bar shows which areas have reports loaded.':'Pick an area below. Each one tells you exactly which Amazon report to download and where to find it in Seller Central.'}</p></div></div></section>
     <div class="tiles">${['sales','returns','inventory','ads'].map(tile).join('')}</div>
-    <div class="drop" id="homeDrop"><b>Have several reports already?</b> Drop them all here, or <button class="lnk" id="homePick">choose files</button>. Each one is recognised and filed under the right area.</div>`;
+    <div class="drop" id="homeDrop"><b>Have several reports already?</b> Drop them all here, or <button class="lnk" id="homePick">choose files</button>. Each one is recognised and filed under the right area.</div>`+whyHTML();
 }
 function wireHome(){
   const d=$('#homeDrop');
@@ -2136,10 +2183,61 @@ function adsTable(b,C,mode){
 const adsCampaigns=(b,C)=>adsTable(b,C,'c');
 const adsProducts=(b,C)=>adsTable(b,C,'p');
 
+/* ==========================================================================
+   HOME — "Why Profit Compass" infographic
+   ========================================================================== */
+const WHY_ICONS={
+  up:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3"/></svg>',
+  eye:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+  search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>',
+  bolt:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>',
+  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>'
+};
+const WHY_AREAS=[
+  {t:'sales',lever:'More visits, more of them buying',outcome:'Know exactly why sales went up or down',
+   spot:['Which country and which product lost sales','Whether it was fewer visits, lower conversion, a price change or a lost Buy Box','Products that get visits but hardly sell'],
+   act:['Fix the listing, price or images of high-visit, low-sale products','Win back the Buy Box where another offer is shown first','Put effort into the countries and products that are growing'],
+   go:'sales/change',goL:'Sales → What changed'},
+  {t:'returns',lever:'Keep more of every sale',outcome:'Stop losing money and ratings to returns',
+   spot:['The top reasons customers send products back, and who can fix each one','Products returned far more often than the rest','Units Amazon or the carrier damaged, with order IDs'],
+   act:['Correct sizes, photos and descriptions behind “not as described”','Take quality problems to the supplier before the next batch','Claim reimbursement for units Amazon damaged'],
+   go:'returns/reasons',goL:'Returns → Reasons'},
+  {t:'inventory',lever:'Never miss a sale',outcome:'Keep best-sellers in stock and cash free',
+   spot:['Best-sellers that are out of stock or will run out soon','How many days of stock each product has left','Stock that isn’t selling and ties up cash'],
+   act:['Restock before a best-seller runs out — stockouts also cost search ranking','Act on the “Needs attention first” list every week','Discount or advertise slow stock instead of storing it'],
+   go:'inventory/overview',goL:'Inventory → Needs attention'},
+  {t:'ads',lever:'More sales from every euro',outcome:'Spend ad money where it brings sales',
+   spot:['Campaigns that spend but bring no sales','Winners with a low ACOS that could take more budget','How much of total sales comes from ads (TACOS)'],
+   act:['Pause or lower bids on campaigns with no sales','Move that budget to the winners','Support falling products with ads once they are in stock'],
+   go:'ads/campaigns',goL:'Ads → Campaigns'}
+];
+function whyHTML(){
+  const steps=[
+    ['up','Add your reports','Four Amazon downloads, about 10 minutes a month.'],
+    ['eye','See what changed','Sales, returns, stock and ads side by side, country by country.'],
+    ['search','Find the cause','Every drop is traced to visits, conversion, price, Buy Box, stock or returns.'],
+    ['bolt','Act and grow','Each finding comes with a clear next step.']];
+  return `<section class="why" aria-labelledby="whyH">
+    <div class="why-top"><h2 id="whyH">Why use Profit Compass</h2>
+      <p>Seller Central gives you dozens of separate reports. Profit Compass puts them together and points to the few changes that grow sales.</p></div>
+    <ol class="flow">${steps.map(([i,h,p],n)=>`<li><span class="fi">${WHY_ICONS[i]}<b>${n+1}</b></span><h3>${h}</h3><p>${p}</p></li>`).join('')}</ol>
+    <div class="why-grid">${WHY_AREAS.map(a=>`<article class="wa" style="--tc:${TYPES[a.t].color}">
+      <header><span class="ic">${ICONS[a.t]}</span><div><small>${TYPES[a.t].name}</small><h3>${a.outcome}</h3></div></header>
+      <div class="lever">Sales lever: <b>${a.lever}</b></div>
+      <div class="cols"><div><h4>You’ll see</h4><ul>${a.spot.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+        <div><h4>So you can</h4><ul class="act">${a.act.map(x=>`<li>${WHY_ICONS.check}<span>${x}</span></li>`).join('')}</ul></div></div>
+      <button class="lnk" data-go-tab="${a.go}">Open ${a.goL}</button></article>`).join('')}</div>
+    <div class="routine"><div class="rt-h"><h3>Your 15-minute monthly routine</h3><p>Upload last month’s reports, then check these four pages in order.</p></div>
+      <ol>${[['sales/change','What changed in sales','Which country fell, and why'],['inventory/overview','Needs attention','Restock what is running out'],['returns/reasons','Return reasons','Fix the top reason you control'],['ads/campaigns','Spending, no sales','Move budget to winners']]
+        .map(([g,h,p],i)=>`<li><button data-go-tab="${g}"><span class="n">${i+1}</span><b>${h}</b><small>${p}</small></button></li>`).join('')}</ol></div>
+  </section>`;
+}
+
 /* ---------- boot ---------- */
 document.addEventListener('click',e=>{
   const g=e.target.closest('[data-go]');if(g){e.preventDefault();go(g.dataset.go);return;}
   const a=e.target.closest('[data-add]');if(a){e.preventDefault();FILE_HINT=a.dataset.add;$('#file').click();return;}
+  const gt=e.target.closest('[data-go-tab]');if(gt){e.preventDefault();const [v,k]=gt.dataset.goTab.split('/');go(v,k);return;}
   const t=e.target.closest('[data-tab]');if(t){e.preventDefault();const [v,k]=t.dataset.tab.split('/');go(v,k);return;}
 });
 $('#file').addEventListener('change',e=>{const f=[...e.target.files];e.target.value='';if(f.length)handleFiles(f,FILE_HINT);});
