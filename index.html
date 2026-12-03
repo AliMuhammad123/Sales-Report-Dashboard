@@ -289,6 +289,56 @@ table.t{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
 @media (max-width:860px){.why-grid{grid-template-columns:1fr}.flow{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:22px}.flow::before{display:none}}
 @media (max-width:560px){.wa .cols{grid-template-columns:1fr}.routine ol{grid-template-columns:1fr}.wa{padding:18px}}
 
+
+/* ---------- assistant ---------- */
+.as-fab{position:fixed;right:22px;bottom:22px;z-index:60;display:flex;align-items:center;gap:8px;border:1px solid #0B1E3A;border-radius:999px;padding:12px 18px 12px 14px;color:#fff;font-weight:750;font-size:14px;
+  background:linear-gradient(180deg,#2B4C82 0%,#1A3460 52%,#0F2341 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 16px 34px -12px rgba(15,35,65,.85);transition:transform .2s,box-shadow .2s}
+.as-fab svg{width:20px;height:20px;color:var(--brass-hi)}
+.as-fab:hover{transform:translateY(-2px)}
+body.as-on .as-fab{opacity:0;pointer-events:none}
+.as-panel{position:fixed;right:22px;bottom:22px;z-index:61;width:min(440px,calc(100vw - 32px));height:min(680px,calc(100vh - 110px));display:flex;flex-direction:column;
+  background:rgba(255,255,255,.97);backdrop-filter:blur(18px);border-radius:22px;box-shadow:0 0 0 1px rgba(16,24,40,.08),0 40px 80px -30px rgba(10,20,38,.55);overflow:hidden;
+  transform:translateY(16px) scale(.98);opacity:0;pointer-events:none;transition:opacity .22s,transform .22s}
+body.as-on .as-panel{opacity:1;transform:none;pointer-events:auto}
+.as-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 14px 14px 16px;color:#fff;background:var(--veins),var(--slab);background-size:cover,auto}
+.as-t{display:flex;gap:10px;align-items:center}.as-t b{display:block;font-size:15px}.as-t small{font-size:11.5px;color:rgba(226,233,246,.8)}
+.as-av{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:linear-gradient(180deg,#EBD3A4,#C9A266);color:#2B1F0B}.as-av svg{width:18px;height:18px}
+.as-hb{display:flex;gap:4px}
+.as-ib{width:34px;height:34px;border-radius:10px;border:0;background:rgba(255,255,255,.1);color:#fff;display:grid;place-items:center}.as-ib:hover{background:rgba(255,255,255,.2)}.as-ib svg{width:17px;height:17px}
+.as-body{flex:1;overflow-y:auto;padding:16px 14px;display:flex;flex-direction:column;gap:10px;background:linear-gradient(180deg,#F6F8FC,#FFFFFF)}
+.as-m{max-width:92%;font-size:13.5px;line-height:1.55;border-radius:16px;padding:10px 13px}
+.as-m p{margin:0 0 6px}.as-m p:last-child{margin-bottom:0}
+.as-m ul,.as-m ol{margin:4px 0 8px;padding-left:19px}.as-m li{margin-bottom:3px}
+.as-m.me{align-self:flex-end;background:linear-gradient(180deg,#2B4C82,#1A3460);color:#fff;border-bottom-right-radius:5px}
+.as-m.bot{align-self:flex-start;background:#fff;box-shadow:0 0 0 1px var(--line),0 6px 16px -12px rgba(15,35,65,.4);border-bottom-left-radius:5px;color:var(--ink)}
+.as-m small{color:var(--ink-faint)}
+.as-m code{font-size:12px;background:var(--surface-2);padding:1px 5px;border-radius:5px}
+.as-link{display:inline-flex;margin-top:6px;border:0;background:var(--surface-2);color:var(--onyx);font-weight:700;font-size:12.5px;padding:5px 10px;border-radius:8px}
+.as-link:hover{background:var(--surface-3)}
+.as-tw{overflow-x:auto;margin:6px 0;border-radius:10px;box-shadow:0 0 0 1px var(--line)}
+.as-tw table{border-collapse:collapse;width:100%;font-size:12.5px}
+.as-tw th{background:var(--surface-2);font-weight:700;color:var(--ink-soft);padding:6px 8px;text-align:right;white-space:nowrap}
+.as-tw td{padding:6px 8px;border-top:1px solid var(--line-soft);text-align:right;white-space:nowrap}
+.as-tw .l{text-align:left;white-space:normal}
+.as-err{color:var(--warn)}
+.as-typing{display:flex;gap:4px;padding:14px 16px}.as-typing i{width:7px;height:7px;border-radius:50%;background:var(--ink-faint);animation:asb 1s infinite}
+.as-typing i:nth-child(2){animation-delay:.15s}.as-typing i:nth-child(3){animation-delay:.3s}
+@keyframes asb{0%,80%,100%{opacity:.3;transform:none}40%{opacity:1;transform:translateY(-3px)}}
+.as-chips{display:flex;gap:6px;overflow-x:auto;padding:8px 12px 0;scrollbar-width:none}.as-chips::-webkit-scrollbar{display:none}
+.as-chips.in{flex-wrap:wrap;padding:6px 0 0;overflow:visible}
+.as-chips button,.as-chip-in{flex:none;border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 11px;font-size:12.5px;font-weight:600;color:var(--onyx);white-space:nowrap}
+.as-chip-in{white-space:normal;text-align:left;border-radius:10px;margin:2px 0}
+.as-chips button:hover,.as-chip-in:hover{background:var(--surface-2)}
+.as-in{display:flex;gap:8px;padding:10px 12px 12px}
+.as-in input{flex:1;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px;background:#fff}
+.as-in .btn{padding:9px 12px}
+.as-modes{display:grid;gap:8px;margin-bottom:14px}
+.as-mode{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:11px 12px;cursor:pointer}
+.as-mode:has(input:checked){border-color:var(--onyx);background:var(--surface-2)}
+.as-mode input{margin-top:3px}.as-mode b{display:block;font-size:13.5px}.as-mode span{font-size:12.5px;color:var(--ink-soft);line-height:1.45}
+@media (max-width:700px){.as-panel{right:0;bottom:0;width:100vw;height:100dvh;border-radius:0}.as-fab{right:14px;bottom:14px}}
+@media print{.as-fab,.as-panel{display:none!important}}
+
 /* motion */
 .rise{animation:rise .6s cubic-bezier(.2,.75,.25,1) both;animation-delay:var(--d,0ms)}
 @keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
@@ -2233,6 +2283,462 @@ function whyHTML(){
   </section>`;
 }
 
+
+/* ==========================================================================
+   ASSISTANT — chat panel that answers questions about this tool and the
+   reports loaded in it. Built-in mode runs entirely in the browser (no
+   Claude account, no internet, nothing leaves the page). Optional Claude
+   mode sends a summary of the loaded data to Claude through either the
+   person's own API key or a team server.
+   ========================================================================== */
+const AI_KEY='profitCompass.ai';
+function aiCfg(){try{return Object.assign({mode:'builtin',key:'',proxy:'',code:'',model:'claude-sonnet-5-5'},JSON.parse(localStorage.getItem(AI_KEY)||'{}'));}catch(e){return {mode:'builtin',key:'',proxy:'',code:'',model:'claude-sonnet-5-5'};}}
+function aiSave(c){try{localStorage.setItem(AI_KEY,JSON.stringify(c));}catch(e){}}
+const CHAT={open:false,msgs:[],busy:false,history:[]};
+
+/* ---------- small helpers ---------- */
+const STOP=new Set('the a an and or of to in on for is are was were be been my our your me i we you it its this that these those what which who how why when where do does did can could should would will with from by at as about show tell give list me please much many any all than then there their them they have has had not no yes per vs versus into out up down over under more most less least top best worst biggest lowest highest some get got find look see help want need know report reports tool page tab dashboard'.split(' '));
+function words(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9À-ſ]+/g,' ').trim().split(/\s+/).filter(Boolean);}
+const has=(q,re)=>re.test(q);
+function link(hash,label){return `<button class="as-link" data-go-tab="${esc(hash)}">${esc(label)} →</button>`;}
+function ul(items){return `<ul>${items.map(x=>`<li>${x}</li>`).join('')}</ul>`;}
+function mini(head,rows){return `<div class="as-tw"><table><thead><tr>${head.map((h,i)=>`<th${i?'':' class="l"'}>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((c,i)=>`<td${i?'':' class="l"'}>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;}
+function withFilters(fn){ // run with neutral dashboard filters, then restore
+  const s={RF:{...RF},IF:{...IF}};RF.country='all';RF.month='all';RF.reason='all';IF.loc='all';IF.status='all';
+  try{return fn();}finally{Object.assign(RF,s.RF);Object.assign(IF,s.IF);}
+}
+const NEED={sales:'a Sales report',returns:'the FBA Customer Returns report',inventory:'an Inventory report',ads:'an Ads report'};
+function needData(t){return `I don’t have ${NEED[t]} loaded yet, so I can’t answer that. ${link(t,'Open '+TYPES[t].name+' to see how to download it')}`;}
+
+/* ---------- entity detection ---------- */
+function findCountry(raw){
+  const q=' '+String(raw).toLowerCase()+' ';
+  for(const [code,al] of Object.entries(MARKET_ALIASES)){
+    for(const a of al){if(a.length<=3)continue;if(q.includes(' '+a+' ')||q.includes(' '+a+'?')||q.includes(' '+a+','))return code;}
+  }
+  const m=String(raw).match(/\b(UK|DE|FR|IT|ES|NL|PL|SE|BE|IE|TR)\b/);if(m)return normMarket(m[1]);
+  if(/\busa\b|united states|america/i.test(raw))return 'US';
+  return null;
+}
+function findPeriod(raw){
+  const q=String(raw).toLowerCase();
+  const labels=orderLabels([...(DB.periods||[]),...(DB.ads||[])]);
+  const exact=labels.find(l=>l&&q.includes(l.toLowerCase()));if(exact)return exact;
+  const mi=MON.findIndex(m=>new RegExp('\\b'+m).test(q));
+  if(mi>=0)return labels.find(l=>{const d=labelDate(l);return d&&d.getMonth()===mi;})||null;
+  if(/last month|previous month/.test(q)){const l=salesLabels('all');return l[l.length-2]||l[l.length-1]||null;}
+  return null;
+}
+function productIndex(){
+  return cached('as-prod',()=>{
+    const m={};
+    const add=(asin,title)=>{if(!asin)return;const o=m[asin]||(m[asin]={asin,title:''});if(title&&title.length>o.title.length)o.title=title;};
+    (DB.periods||[]).forEach(p=>p.rows.forEach(r=>add(r.asin,r.title)));
+    (DB.inventory||[]).forEach(p=>p.rows.forEach(r=>add(r.asin,r.name)));
+    (DB.returns||[]).forEach(p=>p.rows.forEach(r=>add(r.asin,r.name)));
+    (DB.ads||[]).forEach(p=>p.rows.forEach(r=>add(r.asin,'')));
+    return Object.values(m).map(o=>Object.assign(o,{w:new Set(words(o.title))}));
+  });
+}
+function findProducts(raw){
+  const asin=(String(raw).match(/\bB0[A-Z0-9]{8}\b/i)||[])[0];
+  const P=productIndex();
+  if(asin){const p=P.find(x=>x.asin.toUpperCase()===asin.toUpperCase());return p?[p]:[{asin:asin.toUpperCase(),title:'',w:new Set()}];}
+  const qw=words(raw).filter(w=>w.length>=3&&!STOP.has(w)&&!AREA_WORDS.has(w));
+  if(!qw.length)return [];
+  const scored=P.map(p=>({p,s:qw.filter(w=>p.w.has(w)||[...p.w].some(x=>x.length>4&&x.startsWith(w))).length})).filter(x=>x.s>0).sort((a,b)=>b.s-a.s);
+  if(!scored.length)return [];
+  const need=Math.min(2,qw.length);
+  return scored.filter(x=>x.s>=need&&x.s===scored[0].s).slice(0,6).map(x=>x.p);
+}
+const AREA_WORDS=new Set('sales sale sell selling sold revenue turnover units unit visits traffic sessions conversion buybox buy box returns return returned refund refunds reason reasons stock inventory restock warehouse fba 3pl days cover ads ad advert adverts advertising campaign campaigns acos roas tacos ppc spend spent cost clicks country countries marketplace marketplaces period month product products asin price drop dropped fall fell falling down rise rising growing grew claim claims damaged out low running overstock overstocked unsellable winner winners waste wasting doing performance performing'.split(' '));
+
+/* ---------- glossary & how-to ---------- */
+const GLOSS={
+  conversion:['Conversion','Units ordered ÷ visits (sessions). Of 100 shoppers who open a product page, how many buy. Shown on Sales → Overview and Products.','sales/products'],
+  buybox:['Buy Box','The share of visits where your offer was the one shown with the “Add to basket” button. Below about 90% another seller or a price problem is taking sales.','sales/products'],
+  sessions:['Visits (sessions)','How many shoppers opened your product pages in the period. Fewer visits usually means lower search rank, less ad exposure or seasonality.','sales/overview'],
+  acos:['ACOS','Advertising cost of sales: ad spend ÷ ad sales. 25% means €0.25 of ads for every €1 of ad sales. Lower is better.','ads/overview'],
+  roas:['ROAS','Return on ad spend: ad sales ÷ ad spend. 4× means €4 of sales for every €1 spent. Higher is better.','ads/overview'],
+  tacos:['TACOS','Total ACOS: ad spend ÷ all sales (ads + organic) from the Sales reports with the same period name. Shows how dependent sales are on ads.','ads/overview'],
+  cpc:['CPC','Cost per click: ad spend ÷ clicks.','ads/campaigns'],
+  ctr:['CTR','Click-through rate: clicks ÷ impressions. Low CTR usually means the main image, title or price doesn’t stand out.','ads/campaigns'],
+  returnrate:['Return rate','Returned units ÷ units sold for the same products and country. Uses the sales report for the same month if loaded, otherwise the latest. Returns can belong to earlier orders, so it’s approximate.','returns/overview'],
+  cover:['Days of stock','(Available + inbound units on Amazon) ÷ units sold per day from the latest sales report. “Running low” is below your low-stock limit (21 days by default).','inventory/products'],
+  resellable:['Resellable','Returned units that came back in sellable condition and went back into stock.','returns/overview'],
+  claim:['Claims','Returns that Amazon or the carrier caused (damaged in warehouse or transit, never arrived, undeliverable). You may be owed a reimbursement. Listed with order IDs on Returns → Claims.','returns/claims'],
+  whatchanged:['What changed','Compares two periods country by country and splits each country’s change into visits, conversion, price and stock-outs, then gives every product that fell a reason and a fix.','sales/change'],
+  verdict:['Ad verdicts','Spending, no sales = spend with zero ad sales. Too expensive = ACOS above 2× your average. Winner = ACOS at or below average with orders. Paused, had sales = paused but still sold.','ads/campaigns']
+};
+function glossaryKey(q){
+  if(/buy ?box|featured offer/.test(q))return 'buybox';if(/\btacos\b/.test(q))return 'tacos';if(/\bacos\b/.test(q))return 'acos';if(/\broas\b/.test(q))return 'roas';
+  if(/\bcpc\b|cost per click/.test(q))return 'cpc';if(/\bctr\b|click.?through/.test(q))return 'ctr';if(/conversion/.test(q))return 'conversion';
+  if(/session|visit/.test(q))return 'sessions';if(/return rate/.test(q))return 'returnrate';if(/days of (stock|cover)|cover\b|days left/.test(q))return 'cover';
+  if(/resell/.test(q))return 'resellable';if(/claim|reimburs/.test(q))return 'claim';if(/what changed|lmdi/.test(q))return 'whatchanged';if(/verdict|winner|too expensive/.test(q))return 'verdict';
+  return null;
+}
+const HOWTO={
+  sales:['Sales & Traffic (Business Report)',['Seller Central → <b>Reports → Business Reports</b>.','Left menu → By ASIN → <b>Detail Page Sales and Traffic By Child Item</b>.','Set the date range (e.g. last month) and click <b>Download (.csv)</b>.','Switch marketplace in the top bar and repeat for each country.','Add it here and type the period, e.g. <i>Oct 2026</i> — the same name for every country.']],
+  returns:['FBA Customer Returns',['Seller Central → <b>Reports → Fulfillment</b>.','Left menu → Customer Concessions → <b>Returns</b>.','Choose the date range, click <b>Request .csv Download</b>, then <b>Download</b> when ready.','One file covers all of Europe — the tool splits it by country.']],
+  inventory:['Manage FBA Inventory',['Seller Central → <b>Reports → Fulfillment</b>.','Left menu → Inventory → <b>Manage FBA Inventory</b> → <b>Request .csv Download</b>.','It’s today’s snapshot, so there’s no date range.','For your own / 3PL warehouse, export a sheet with columns <b>ASIN, Qty, Carton Cost</b>.']],
+  ads:['Sponsored Products report',['Advertising → <b>Campaign Manager</b> → Measurement &amp; Reporting → <b>Sponsored ads reports</b>.','Create report: <b>Sponsored Products</b>, report type <b>Advertised product</b>, time unit <b>Summary</b>.','Pick the date range, run it and download when ready.','Add it here with the same period name as your Sales reports to get TACOS.']]
+};
+function areaOf(q){
+  if(/\bads?\b|advert|campaign|acos|roas|tacos|ppc|sponsored|\bspend|\bspent|cpc|ctr|impression|click|winner|wast/.test(q))return 'ads';
+  if(/return|refund|claim|reimburs|damaged/.test(q))return 'returns';
+  if(/stock|inventory|warehouse|\bfba\b|3pl|restock|run(ning)? out|days of|unsellable|inbound/.test(q))return 'inventory';
+  if(/sale|sell|sold|revenue|turnover|unit|visit|traffic|session|conversion|buy ?box|order/.test(q))return 'sales';
+  return null;
+}
+
+/* ---------- data answers ---------- */
+function aStatus(){
+  const L=t=>(DB[TYPES[t].store]||[]);
+  const lines=['sales','returns','inventory','ads'].map(t=>{const n=L(t).length;
+    if(!n)return `<b>${TYPES[t].name}:</b> nothing yet — ${link(t,'how to add it')}`;
+    const ms=[...new Set(L(t).map(p=>mName(mkt(p))))].join(', ');
+    const ls=TYPES[t].needsLabel?' · periods: '+orderLabels(L(t)).join(', '):'';
+    return `<b>${TYPES[t].name}:</b> ${n} report${n===1?'':'s'} (${esc(ms)})${esc(ls)}`;});
+  return `Here’s what is loaded in this browser:${ul(lines)}Manage or delete reports under <b>My data</b> in the top bar.`;
+}
+function aSalesTotal(c,period){
+  if(!hasData('sales'))return needData('sales');
+  const country=c||'all',labels=salesLabels(country);if(!labels.length)return `There’s no sales report for ${esc(mName(c))}. ${link('sales','Open Sales')}`;
+  const P=period&&labels.includes(period)?period:labels[labels.length-1],i=labels.indexOf(P),Bl=labels[i-1];
+  const A=salesAgg(P,country),B=Bl?salesAgg(Bl,country):null,k=B?A.days/B.days:1;
+  const ch=(a,b)=>b?` (${a>=b*k?'▲':'▼'} ${Math.abs((a/(b*k)-1)*100).toFixed(1)}% vs ${esc(Bl)})`:'';
+  let out=`<b>Sales in ${esc(P)}${c?' — '+esc(mName(c)):' — all countries'}:</b>`+ul([
+    `Sales: <b>${money(A.tot.sales,A.cur)}</b>${ch(A.tot.sales,B&&B.tot.sales)}`,
+    `Units: <b>${num(A.tot.units)}</b>${ch(A.tot.units,B&&B.tot.units)}`,
+    `Visits: <b>${num(A.tot.sess)}</b>, conversion <b>${pct(A.tot.conv)}</b>${B&&B.tot.conv!=null?` (was ${pct(B.tot.conv)})`:''}`,
+    `Buy Box: <b>${pct(A.tot.bb,0)}</b>`]);
+  if(!c&&A.markets.length>1){
+    const rows=Object.values(A.byM).sort((a,b)=>b.salesEUR-a.salesEUR).map(x=>{const p=B&&B.byM[x.market];return [esc(mName(x.market)),money(x.salesEUR,'EUR'),p?`<span class="${x.salesEUR>=p.salesEUR*k?'up':'down'}">${((x.salesEUR/(p.salesEUR*k)-1)*100).toFixed(1)}%</span>`:'–'];});
+    out+=mini(['Country','Sales (€)','Change'],rows);
+  }
+  return out+link('sales/overview','Open Sales overview');
+}
+function aWhyDrop(c){
+  if(!hasData('sales'))return needData('sales');
+  if(salesLabels('all').length<2)return `To explain a change I need the Sales report for <b>two periods</b> (e.g. Sep and Oct) for each country. ${link('sales','Open Sales')}`;
+  const save={...dropState};dropState.before=null;dropState.after=null;
+  let D;try{D=buildDrop();}finally{Object.assign(dropState,save);}
+  if(!D.ready)return `I need two periods to compare. ${link('sales/change','Open What changed')}`;
+  const both=D.both,ch=D.totB>0?(D.totA-D.totB)/D.totB*100:0;
+  const names=['fewer visits','lower conversion','lower prices','products out of stock'];
+  const drv=x=>{if(!x.drvOk)return '';const neg=x.drv.map((v,i)=>[v,i]).filter(z=>z[0]<0).sort((a,b)=>a[0]-b[0]);return neg.length?names[neg[0][1]]:'';};
+  const list=c?both.filter(x=>x.market===c):both.filter(x=>x.delta<0).sort((a,b)=>a.delta-b.delta);
+  let out=`<b>${esc(D.B)} → ${esc(D.A)}:</b> sales ${ch<0?'fell':'rose'} <b>${Math.abs(ch).toFixed(1)}%</b> (${fE(D.totB)} → ${fE(D.totA)} a month, all countries).`;
+  if(!list.length)out+=`<p>No country fell${c?' in '+esc(mName(c)):''}.</p>`;
+  else out+=mini(['Country','Change','Share of drop','Main cause'],list.slice(0,6).map(x=>[esc(x.name),`<span class="${x.delta<0?'down':'up'}">${sgnPct(x.pct)}</span>`,x.share!=null?Math.round(x.share)+'%':'–',esc(drv(x)||'–')]));
+  const prods=D.products.filter(p=>p.delta<0&&(!c||p.market===c)).sort((a,b)=>a.delta-b.delta).slice(0,5);
+  if(prods.length)out+=`<p><b>Products that lost the most:</b></p>`+ul(prods.map(p=>`${esc(short(p.title||p.asin,48))} (${esc(p.country)}): <b>${fE(p.delta)}</b>/month — ${esc(DROP_REASON[p.reason]?DROP_REASON[p.reason].label:'')}`));
+  if(D.reasons[0])out+=`<p><b>What to do first:</b> ${esc(DROP_REASON[D.reasons[0].key].fix)}</p>`;
+  return out+link('sales/change','Open Sales → What changed');
+}
+function aTopProducts(c,worst){
+  if(!hasData('sales'))return needData('sales');
+  const L=salesLabels(c||'all'),P=L[L.length-1],A=salesAgg(P,c||'all');if(!A)return needData('sales');
+  if(worst){
+    const Bl=L[L.length-2];if(!Bl)return `I need two periods to see which products are falling. ${link('sales','Open Sales')}`;
+    const B=salesAgg(Bl,c||'all'),k=A.days/B.days;
+    const d=B.rows.map(p=>({p,d:(A.by[p.key]?A.by[p.key].sales:0)-p.sales*k})).filter(x=>x.d<0).sort((a,b)=>a.d-b.d).slice(0,8);
+    if(!d.length)return `No product fell between ${esc(Bl)} and ${esc(P)}.`;
+    return `<b>Products that fell most, ${esc(Bl)} → ${esc(P)}${c?' ('+esc(mName(c))+')':''}:</b>`+mini(['Product','Change'],d.map(x=>[esc(short(x.p.title||x.p.asin,46)),`<span class="down">${money(x.d,A.cur)}</span>`]))+link('sales/change','See why in What changed');
+  }
+  const top=[...A.rows].sort((a,b)=>b.sales-a.sales).slice(0,8);
+  return `<b>Best sellers in ${esc(P)}${c?' — '+esc(mName(c)):''}:</b>`+mini(['Product','Sales','Units'],top.map(r=>[esc(short(r.title||r.asin,46)),money(r.sales,A.cur),num(r.units)]))+link('sales/products','Open Sales → Products');
+}
+function aCountries(){
+  if(!hasData('sales'))return needData('sales');
+  return aSalesTotal(null,null);
+}
+function aLowConv(c){
+  if(!hasData('sales'))return needData('sales');
+  const L=salesLabels(c||'all'),A=salesAgg(L[L.length-1],c||'all');
+  const r=A.rows.filter(x=>x.sess>=50&&x.conv!=null&&A.tot.conv&&x.conv<A.tot.conv*0.5).sort((a,b)=>b.sess-a.sess).slice(0,8);
+  const bb=A.rows.filter(x=>x.bb!=null&&x.bb<80&&x.sess>=30).sort((a,b)=>a.bb-b.bb).slice(0,5);
+  let out='';
+  out+=r.length?`<b>Products with visits but few sales</b> (conversion under half your ${pct(A.tot.conv)} average):`+mini(['Product','Visits','Conversion'],r.map(x=>[esc(short(x.title||x.asin,44)),num(x.sess),`<span class="down">${pct(x.conv)}</span>`]))+'<p>Check price against competitors, the main image, reviews and the delivery promise.</p>':'<p>No product gets lots of visits with unusually low conversion.</p>';
+  if(bb.length)out+=`<b>Below 80% Buy Box:</b>`+ul(bb.map(x=>`${esc(short(x.title||x.asin,46))}: <b>${pct(x.bb,0)}</b>`));
+  return out+link('sales/products','Open Sales → Products');
+}
+function aReturns(c,q){
+  if(!hasData('returns'))return needData('returns');
+  return withFilters(()=>{
+    if(c)RF.country=c;
+    const C=retCtx();if(!C.rows.length)return `No returns found${c?' for '+esc(mName(c)):''}.`;
+    const byR={};C.rows.forEach(r=>byR[r.label]=(byR[r.label]||0)+r.qty);
+    const R0=Object.entries(byR).sort((a,b)=>b[1]-a[1]);
+    if(/claim|reimburs|damag|owe/.test(q)){
+      const cl=C.claims;return cl.length?`<b>${num(sum(cl,'qty'))} returned units look claimable</b> (damaged by Amazon or the carrier, or never delivered):`+ul(cl.slice(0,6).map(r=>`${esc(String(r.date).slice(0,10))} · order ${esc(r.order||'–')} · ${esc(short(r.name||r.asin,36))} · ${esc(r.label)}`))+link('returns/claims','Open Returns → Claims'):'No returns look claimable.';
+    }
+    if(/most returned|which product|top product|worst product/.test(q)){
+      const top=[...C.prods].sort((a,b)=>b.qty-a.qty).slice(0,8);
+      return `<b>Most returned products${c?' — '+esc(mName(c)):''}:</b>`+mini(['Product','Returned','Main reason'],top.map(p=>[esc(short(p.title||p.asin,42)),num(p.qty),esc(p.top)]))+link('returns/products','Open Returns → Products');
+    }
+    if(/country|countries|marketplace|where/.test(q)&&!c){
+      const mk={};C.rows.forEach(r=>mk[r.market]=(mk[r.market]||0)+r.qty);
+      return `<b>Returns by country:</b>`+mini(['Country','Units','Share'],Object.entries(mk).sort((a,b)=>b[1]-a[1]).map(([m,n])=>[esc(mName(m)),num(n),pct(n/C.qty*100,0)]))+link('returns/overview','Open Returns overview');
+    }
+    const f=fixFor(R0[0][0]);
+    return `<b>Returns${c?' — '+esc(mName(c)):''}:</b> ${num(C.qty)} units${C.rate!=null?`, return rate <b>${pct(C.rate)}</b>`:''}, ${pct(C.resell,0)} came back resellable.`+
+      `<p><b>Top reasons:</b></p>`+mini(['Reason','Units','Who can fix'],R0.slice(0,6).map(([l,n])=>[esc(l),num(n),esc((CAUSE_GROUP[fixFor(l).cause]||CAUSE_GROUP.unknown).owner)]))+
+      `<p><b>Fix for “${esc(R0[0][0])}”:</b> ${esc(f.fix)}</p>`+link('returns/reasons','Open Returns → Reasons');
+  });
+}
+function aStock(q){
+  if(!hasData('inventory'))return needData('inventory');
+  return withFilters(()=>{
+    const C=invCtx(),cnt=k=>C.rows.filter(r=>r.st===k);
+    if(/overstock|too much|excess|slow|not selling|dead/.test(q)){
+      const o=[...cnt('over'),...cnt('idle')].sort((a,b)=>b.total-a.total).slice(0,8);
+      return o.length?`<b>Overstocked or not selling:</b>`+mini(['Product','Units','Days of stock'],o.map(r=>[esc(short(r.name||r.asin,44)),num(r.total),r.cover==null?'no sales':dec(r.cover,0)]))+'<p>Consider a discount, coupon or ads to move these, and order less next time.</p>'+link('inventory/products','Open Inventory → Products'):'Nothing is overstocked.';
+    }
+    if(/unsellable|damaged/.test(q))return `<b>${num(sum(C.rows,'unsell'))} unsellable units</b> on Amazon.`+ul(C.rows.filter(r=>r.unsell).sort((a,b)=>b.unsell-a.unsell).slice(0,6).map(r=>`${esc(short(r.name||r.asin,46))}: ${num(r.unsell)}`))+link('inventory/products','Open Inventory');
+    const u=[...cnt('out'),...cnt('low')].sort((a,b)=>(a.cover??-1)-(b.cover??-1)||b.perDay-a.perDay);
+    let out=`<b>Stock:</b> ${num(sum(C.rows,'avail'))} available on Amazon, ${num(sum(C.rows,'inbound'))} inbound${C.tplM.length?`, ${num(sum(C.rows,'tpl'))} in your own warehouse`:''}. `+
+      `${cnt('out').length} out of stock, ${cnt('low').length} running low, ${cnt('over').length} overstocked.`;
+    if(!C.V.any)out+=`<p>Add Sales reports so I can work out days of stock.</p>`;
+    if(u.length)out+=`<p><b>Restock first:</b></p>`+mini(['Product','Available','Sells/day','Days left'],u.slice(0,8).map(r=>[esc(short(r.name||r.asin,40)),num(r.avail),dec(r.perDay),r.st==='out'?'<span class="down">0</span>':dec(r.cover,0)]));
+    return out+link('inventory/overview','Open Inventory → Needs attention');
+  });
+}
+function aAds(c,q){
+  if(!hasData('ads'))return needData('ads');
+  const L=adsLabels(c||'all'),P=L[L.length-1],A=adsAgg(P,c||'all');if(!A)return needData('ads');
+  const G=groupAds(A.rows,campKey,A.T.acos),by=v=>G.filter(g=>g.v===v).sort((a,b)=>b.cost-a.cost);
+  if(/waste|wasting|no sales|losing|bleed/.test(q)){const w=by('waste');return w.length?`<b>${money(sum(w,'cost'),A.cur)} spent with no sales</b> in ${esc(P)}:`+mini(['Campaign','Spend','Clicks'],w.slice(0,8).map(g=>[esc(short(g.name,40)),money(g.cost,A.cur),num(g.clicks)]))+'<p>Pause these or lower their bids, and move the budget to winners.</p>'+link('ads/campaigns','Open Ads → Campaigns'):'No campaign spent money without sales. ';}
+  if(/winner|best|scale|more budget|good/.test(q)){const w=by('win');return w.length?`<b>Winners in ${esc(P)}</b> (ACOS at or below your ${pct(A.T.acos,0)} average):`+mini(['Campaign','Spend','Sales','ACOS'],w.slice(0,8).map(g=>[esc(short(g.name,36)),money(g.cost,A.cur),money(g.sales,A.cur),pct(g.acos)]))+link('ads/campaigns','Open Ads → Campaigns'):'No clear winners yet.';}
+  const T=A.T;
+  return `<b>Ads in ${esc(P)}${c?' — '+esc(mName(c)):''}:</b>`+ul([`Spend <b>${money(T.cost,A.cur)}</b>, ad sales <b>${money(T.sales,A.cur)}</b>`,`ACOS <b>${pct(T.acos)}</b>, ROAS <b>${T.roas==null?'–':dec(T.roas,2)+'×'}</b>`,`${num(T.purch)} orders from ${num(T.clicks)} clicks (CPC ${money(T.cpc,A.cur)})`,T.tacos!=null?`TACOS <b>${pct(T.tacos)}</b> of total sales`:'Add Sales reports with the same period name to see TACOS',
+    `${by('waste').length} campaign(s) spending with no sales (${money(sum(by('waste'),'cost'),A.cur)}), ${by('win').length} winner(s)`])+link('ads/overview','Open Ads overview');
+}
+function aProduct(p){
+  const asin=p.asin,parts=[`<b>${esc(short(p.title||asin,90))}</b> <small>${esc(asin)}</small>`];
+  if(hasData('sales')){
+    const rows=[];salesMarkets().forEach(m=>{const L=salesLabels(m);L.slice(-2).forEach(l=>{const per=periodFor(l,m);(per?per.rows:[]).filter(r=>r.asin===asin).forEach(r=>rows.push([esc(l),esc(mName(m)),money(r.sales,curOfRows(per.rows,m)),num(r.units),r.sessions>0?pct(r.units/r.sessions*100):'–',r.bb==null?'–':pct(r.bb,0)]));});});
+    parts.push(rows.length?'<p><b>Sales</b></p>'+mini(['Period','Country','Sales','Units','Conv.','Buy Box'],rows):'<p>Not in the loaded sales reports.</p>');
+  }
+  if(hasData('inventory'))withFilters(()=>{const r=invCtx().rows.find(x=>x.asin===asin);parts.push(r?`<p><b>Stock:</b> ${num(r.avail)} available, ${num(r.inbound)} inbound${r.tpl?`, ${num(r.tpl)} in own warehouse`:''} — <b>${IST[r.st].l}</b>${r.cover!=null?` (${dec(r.cover,0)} days)`:''}.</p>`:'<p>Not in the inventory snapshots.</p>');});
+  if(hasData('returns')){const rr=allReturns().filter(r=>r.asin===asin);if(rr.length){const by={};rr.forEach(r=>by[r.label]=(by[r.label]||0)+r.qty);parts.push(`<p><b>Returns:</b> ${num(sum(rr,'qty'))} units — ${Object.entries(by).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([l,n])=>esc(l)+' ('+n+')').join(', ')}.</p>`);}else parts.push('<p><b>Returns:</b> none.</p>');}
+  if(hasData('ads')){const L=adsLabels('all'),A=adsAgg(L[L.length-1],'all');const ar=A?A.rows.filter(r=>r.asin===asin):[];if(ar.length){const c=sum(ar,'cost'),s=sum(ar,'sales');parts.push(`<p><b>Ads (${esc(A.label)}):</b> spend ${money(c,A.cur)}, ad sales ${money(s,A.cur)}, ACOS ${s?pct(c/s*100):'no sales'}.</p>`);}}
+  return parts.join('')+link('sales/products','Open Sales → Products');
+}
+function aActions(){
+  const acts=[];
+  if(hasData('sales')&&salesLabels('all').length>=2){const save={...dropState};dropState.before=null;dropState.after=null;let D;try{D=buildDrop();}finally{Object.assign(dropState,save);}
+    if(D.ready){const w=D.both.filter(x=>x.delta<0).sort((a,b)=>a.delta-b.delta)[0];if(w)acts.push(`<b>Sales:</b> ${esc(w.name)} lost ${fE(-w.delta)} a month (${sgnPct(w.pct)}). ${link('sales/change','See why')}`);
+      if(D.reasons[0])acts.push(`<b>Sales:</b> the biggest product-level cause is “${esc(DROP_REASON[D.reasons[0].key].label.toLowerCase())}” (${fE(-D.reasons[0].loss)}/month). ${esc(DROP_REASON[D.reasons[0].key].fix)}`);}}
+  if(hasData('inventory'))withFilters(()=>{const C=invCtx();const out=C.rows.filter(r=>r.st==='out'&&r.perDay>0).sort((a,b)=>b.perDay-a.perDay);const low=C.rows.filter(r=>r.st==='low');
+    if(out.length)acts.push(`<b>Stock:</b> restock ${out.length} out-of-stock product${out.length===1?'':'s'} that were selling ${dec(sum(out,'perDay'),1)} units a day, starting with ${esc(short(out[0].name||out[0].asin,40))}. ${link('inventory/overview','Open')}`);
+    if(low.length)acts.push(`<b>Stock:</b> ${low.length} product${low.length===1?' is':'s are'} running low. ${link('inventory/products','Open')}`);});
+  if(hasData('ads')){const L=adsLabels('all'),A=adsAgg(L[L.length-1],'all');if(A){const G=groupAds(A.rows,campKey,A.T.acos);const w=G.filter(g=>g.v==='waste'),win=G.filter(g=>g.v==='win');
+    if(w.length)acts.push(`<b>Ads:</b> pause or cut bids on ${w.length} campaign${w.length===1?'':'s'} that spent ${money(sum(w,'cost'),A.cur)} with no sales${win.length?`, and move it to your ${win.length} winner${win.length===1?'':'s'}`:''}. ${link('ads/campaigns','Open')}`);}}
+  if(hasData('returns'))withFilters(()=>{const C=retCtx();const byR={};C.rows.forEach(r=>{if(fixFor(r.label).own)byR[r.label]=(byR[r.label]||0)+r.qty;});const top=Object.entries(byR).sort((a,b)=>b[1]-a[1])[0];
+    if(top)acts.push(`<b>Returns:</b> “${esc(top[0])}” is the top reason you can fix (${num(top[1])} units). ${esc(fixFor(top[0]).fix)}`);
+    if(C.claims.length)acts.push(`<b>Returns:</b> ${num(sum(C.claims,'qty'))} units may be claimable from Amazon. ${link('returns/claims','Open claims')}`);});
+  if(hasData('sales')){const L=salesLabels('all'),A=salesAgg(L[L.length-1],'all');const lc=A.rows.filter(x=>x.sess>=50&&x.conv!=null&&A.tot.conv&&x.conv<A.tot.conv*0.5);
+    if(lc.length)acts.push(`<b>Listings:</b> ${lc.length} product${lc.length===1?' gets':'s get'} visits but few sales — improve price, images or reviews there first. ${link('sales/products','Open')}`);}
+  if(!acts.length)return `Add your reports first — I build the action list from them. Start with Sales and Inventory. ${link('home','Go to Home')}`;
+  return `<b>Here’s what to do to grow sales, most important first:</b><ol>${acts.slice(0,7).map(a=>`<li>${a}</li>`).join('')}</ol>`;
+}
+
+/* ---------- router ---------- */
+function builtinAnswer(raw){
+  const q=String(raw).toLowerCase().trim();
+  if(!q)return '';
+  if(/^(hi|hello|hey|salam|assalam|aoa|good (morning|afternoon|evening))\b/.test(q)&&q.length<30)
+    return `Hello! I can answer questions about Profit Compass and the reports loaded in it — for example “Why did sales drop?”, “What is out of stock?” or “How do I download the returns report?”`;
+  if(/thank/.test(q)&&q.length<30)return 'You’re welcome!';
+  const c=findCountry(raw),period=findPeriod(raw),area=areaOf(q);
+  if(/(what|which).*(loaded|uploaded|data do (you|i) have)|what reports? (do i|have i|are)/.test(q))return aStatus();
+  // help / how-to
+  if(/(how|where).*(download|get|find|export|pull)|which report|what report|(download|get) the .*report/.test(q)){
+    const t=area||(/business/.test(q)?'sales':null);
+    if(t){const [n,s]=HOWTO[t];return `<b>How to get the ${n}:</b><ol>${s.map(x=>`<li>${x}</li>`).join('')}</ol>${link(t,'Open '+TYPES[t].name+' to add it')}`;}
+    return `There are four reports, one per area:`+ul(Object.entries(HOWTO).map(([t,[n]])=>`<b>${TYPES[t].name}:</b> ${n}`))+'Ask “How do I get the sales report?” for step-by-step instructions.';
+  }
+  if(/(how|where).*(upload|add|import|load).*(report|file|data)|add (a )?report|upload/.test(q))
+    return `Click <b>Add reports</b> in the top bar (or <b>Add … report</b> on any dashboard) and pick the file. You can also drag files onto the page. Each file is recognised automatically; you confirm the country and, for Sales and Ads, type the period (e.g. <i>Oct 2026</i>) — use the same name for every country. Uploading the same country and period again replaces the old file.`;
+  if(/delete|remove|clear|backup|restore|another (computer|browser|device)|move my data/.test(q))
+    return `Open <b>My data</b> in the top bar. There you can delete single reports, download a <b>Backup</b> (.json), <b>Restore</b> it on another computer, or delete everything. Data lives only in this browser.`;
+  if(/currenc|exchange|\bfx\b|pound|gbp|euro/.test(q)&&/rate|convert|change|set/.test(q))
+    return `Currency rates are under <b>My data → Currency rates</b>. They’re only used when countries with different currencies are added together (shown in euros).`;
+  if(/period name|label|which period|days in/.test(q)&&/(what|how|why)/.test(q))
+    return `Amazon names files by download date, so for Sales and Ads you type the period the report covers, e.g. <i>Oct 2026</i>. Use the <b>same name for every country</b> — that’s how countries and months line up. A name with a month sets its number of days automatically; you can change days in Sales → What changed.`;
+  const gk=glossaryKey(q);
+  if(gk&&/what (is|are|does|do)|meaning|mean|explain|define|how is .* (calculated|worked)|how do you calculate/.test(q)){const [n,d,h]=GLOSS[gk];return `<b>${n}:</b> ${d} ${link(h,'Show me')}`;}
+  if(/(what|which) (tabs?|pages?|areas?|dashboards?)|what can (you|this|the tool) do|what does this tool|how (does|do) (this|the tool|it) work|help$|^help/.test(q))
+    return `Profit Compass has four areas, each with its own menu and filters:`+ul([
+      `<b>Sales</b> — Overview, Products, Countries, What changed (why sales moved). ${link('sales','Open')}`,
+      `<b>Returns</b> — Overview, Products, Reasons, Claims. ${link('returns','Open')}`,
+      `<b>Inventory</b> — Overview (needs attention), Products. ${link('inventory','Open')}`,
+      `<b>Ads</b> — Overview, Campaigns, Products. ${link('ads','Open')}`])+'You can ask me things like “Which country lost the most sales?” or “What should I restock?”';
+  if(/(what|which).*(loaded|uploaded|data do (you|i) have)|what reports? (do i|have i)/.test(q))return aStatus();
+  // action plan
+  if(/what should i do|what to do|action|improve|increase|grow|boost|priorit|focus|recommend|suggest|plan/.test(q)&&!/how do i (download|get)/.test(q))return aActions();
+  if(/product|seller|item|asin/.test(q)&&!/return|stock|ad\b|ads|campaign/.test(q)&&!findProducts(raw).length){
+    if(/fall|drop|worst|losing|lost|weak|declin|down/.test(q))return aTopProducts(c,true);
+    if(/top|best|most|selling|sell/.test(q))return aTopProducts(c,false);
+  }
+  // why drop / change
+  if(/why|drop|dropp|fall|fell|declin|down|decrease|lost|losing|what changed|reason.*sales|sales.*reason/.test(q)&&(area==='sales'||!area||/sales/.test(q))&&!/return/.test(q))return aWhyDrop(c);
+  // products by name / ASIN
+  const P=findProducts(raw);
+  const productCue=/asin|product|item|how is|how’s|doing|perform|about|status|details/.test(q)||/\bB0[A-Z0-9]{8}\b/i.test(raw);
+  if(P.length===1&&(productCue||!area))return aProduct(P[0]);
+  if(P.length>1&&productCue)return `I found several matching products — which one?`+ul(P.map(p=>`<button class="as-chip-in" data-ask="${esc('How is '+p.asin+' doing?')}">${esc(short(p.title||p.asin,60))} (${esc(p.asin)})</button>`));
+  // area answers
+  if(area==='ads'||/acos|roas|campaign/.test(q))return aAds(c,q);
+  if(area==='returns')return aReturns(c,q);
+  if(area==='inventory'||/restock|run(ning)? out|out of stock/.test(q))return aStock(q);
+  if(area==='sales'||/country|countries|marketplace/.test(q)){
+    if(/visit.*(no|few|low)|low conversion|not converting|buy ?box/.test(q))return aLowConv(c);
+    if(/worst|falling|lost|weak/.test(q))return aTopProducts(c,true);
+    if(/best|top|most/.test(q)&&/product|seller|item|asin/.test(q))return aTopProducts(c,false);
+    return c||period?aSalesTotal(c,period):aCountries();
+  }
+  if(c)return aSalesTotal(c,period);
+  if(gk){const [n,d,h]=GLOSS[gk];return `<b>${n}:</b> ${d} ${link(h,'Show me')}`;}
+  if(P.length===1)return aProduct(P[0]);
+  return `I can only help with Profit Compass and the reports loaded in it, so I can’t answer that. Try one of these:`+suggestionChips(true);
+}
+
+/* ---------- Claude mode ---------- */
+function aiContext(){
+  const out={page:location.hash||'#/home',today:new Date().toISOString().slice(0,10),loaded:{}};
+  ['sales','returns','inventory','ads'].forEach(t=>out.loaded[t]=(DB[TYPES[t].store]||[]).map(p=>({country:mName(mkt(p)),period:p.label,rows:(p.rows||[]).length,is3pl:!!p.is3pl})));
+  const strip=h=>String(h).replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
+  if(hasData('sales')){
+    const L=salesLabels('all');out.sales={periods:L,byPeriod:L.slice(-3).map(l=>{const A=salesAgg(l,'all');return {period:l,days:A.days,currency:A.cur,total:Math.round(A.tot.sales),units:A.tot.units,visits:A.tot.sess,conversionPct:A.tot.conv&&+A.tot.conv.toFixed(2),buyBoxPct:A.tot.bb&&+A.tot.bb.toFixed(1),
+      byCountryEUR:Object.values(A.byM).map(x=>({country:mName(x.market),sales:Math.round(x.salesEUR),units:x.units,visits:x.sess,buyBox:x.bb&&+x.bb.toFixed(1)})),
+      topProducts:[...A.rows].sort((a,b)=>b.sales-a.sales).slice(0,25).map(r=>({asin:r.asin,title:short(r.title,70),sales:Math.round(r.sales),units:r.units,visits:r.sess,conv:r.conv&&+r.conv.toFixed(1),buyBox:r.bb}))};})};
+    if(L.length>=2)out.whatChanged=strip(aWhyDrop(null));
+  }
+  if(hasData('returns'))out.returns=strip(aReturns(null,''))+' || '+strip(aReturns(null,'most returned products'))+' || '+strip(aReturns(null,'claims'))+' || '+strip(aReturns(null,'by country'));
+  if(hasData('inventory'))out.inventory=strip(aStock(''))+' || '+strip(aStock('overstock'));
+  if(hasData('ads'))out.ads=strip(aAds(null,''))+' || '+strip(aAds(null,'waste'))+' || '+strip(aAds(null,'winners'));
+  out.actionPlan=strip(aActions());
+  return JSON.stringify(out);
+}
+const AI_SYSTEM=`You are the assistant inside "Profit Compass", a browser dashboard that analyses an Amazon seller's Sales (Business Report), FBA Customer Returns, FBA/3PL Inventory and Sponsored Products ads reports.
+Rules:
+- Only answer questions about this tool (how to use it, where things are, what metrics mean, how to download the Amazon reports it uses) and about the data summary provided below. If asked anything else, say briefly that you can only help with Profit Compass and its loaded reports.
+- Use only numbers that appear in the data summary. Never invent figures. If the data needed is not loaded, say which report to add.
+- Be short and practical: lead with the answer, then the action to take. Use short bullet lists. Money is in the currency shown (EUR when countries are combined).
+- Point to the page that shows the answer using markdown links to these hashes: #/sales/overview, #/sales/products, #/sales/countries, #/sales/change, #/returns/overview, #/returns/products, #/returns/reasons, #/returns/claims, #/inventory/overview, #/inventory/products, #/ads/overview, #/ads/campaigns, #/ads/products.
+Tool facts: Add reports via the top-bar button or drag-and-drop; Sales and Ads need a period name (same for every country); My data holds delete, backup/restore and currency rates; Sales "What changed" splits each country's change into visits, conversion, price and stock-outs.
+Report locations: Sales = Reports > Business Reports > By ASIN > Detail Page Sales and Traffic By Child Item. Returns = Reports > Fulfillment > Customer Concessions > Returns. Inventory = Reports > Fulfillment > Inventory > Manage FBA Inventory; 3PL sheet needs ASIN, Qty, Carton Cost. Ads = Campaign Manager > Measurement & Reporting > Sponsored ads reports > Sponsored Products, Advertised product, Summary.`;
+async function claudeAnswer(question){
+  const cfg=aiCfg();
+  const system=AI_SYSTEM+'\n\nDATA SUMMARY (JSON):\n'+aiContext();
+  const messages=[...CHAT.history.slice(-8),{role:'user',content:question}];
+  let url,headers={'content-type':'application/json'},body={max_tokens:1200,system,messages};
+  if(cfg.mode==='proxy'){url=cfg.proxy;if(cfg.code)headers['x-team-code']=cfg.code;}
+  else{url='https://api.anthropic.com/v1/messages';headers['x-api-key']=cfg.key;headers['anthropic-version']='2023-06-01';headers['anthropic-dangerous-direct-browser-access']='true';body.model=cfg.model||'claude-sonnet-5-5';}
+  const r=await fetch(url,{method:'POST',headers,body:JSON.stringify(body)});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error((j.error&&j.error.message)||j.message||('HTTP '+r.status));
+  const text=(j.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('\n').trim();
+  CHAT.history.push({role:'user',content:question},{role:'assistant',content:text});
+  return md(text);
+}
+function md(t){
+  let h=esc(t);
+  h=h.replace(/\[([^\]]+)\]\((#\/[a-z]+(?:\/[a-z]+)?)\)/g,(m,l,href)=>`<button class="as-link" data-go-tab="${href.slice(2)}">${l} →</button>`);
+  h=h.replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/(^|\s)\*([^*\n]+)\*/g,'$1<i>$2</i>').replace(/`([^`]+)`/g,'<code>$1</code>');
+  const lines=h.split('\n');let out='',inL=false,ord=false;
+  lines.forEach(l=>{const m=l.match(/^\s*(?:[-*•]|(\d+)[.)])\s+(.*)/);
+    if(m){const o=!!m[1];if(!inL||o!==ord){if(inL)out+=ord?'</ol>':'</ul>';out+=o?'<ol>':'<ul>';inL=true;ord=o;}out+=`<li>${m[2]}</li>`;}
+    else{if(inL){out+=ord?'</ol>':'</ul>';inL=false;}if(l.trim())out+=(/^#{1,4}\s/.test(l)?`<p><b>${l.replace(/^#+\s/,'')}</b></p>`:`<p>${l}</p>`);}});
+  if(inL)out+=ord?'</ol>':'</ul>';
+  return out;
+}
+
+/* ---------- UI ---------- */
+function suggestions(){
+  const v=R.view,tab=R.tab[v]||'overview',S=[];
+  if(v==='sales'||v==='home')S.push('Why did sales drop?','Which country sells the most?');
+  if(v==='returns')S.push('What are the top return reasons?','Which products are returned most?','What can I claim from Amazon?');
+  if(v==='inventory')S.push('What should I restock?','What is overstocked?');
+  if(v==='ads')S.push('Which campaigns waste money?','Which campaigns are winners?','What is TACOS?');
+  if(v==='sales'&&tab==='products')S.push('Which products get visits but few sales?');
+  S.push('What should I do to grow sales?');
+  if(!['sales','returns','inventory','ads'].some(hasData))return ['How do I get the sales report?','How do I get the returns report?','What can this tool do?'];
+  return [...new Set(S)].slice(0,4);
+}
+function suggestionChips(inline){return `<div class="as-chips${inline?' in':''}">${suggestions().map(s=>`<button data-ask="${esc(s)}">${esc(s)}</button>`).join('')}</div>`;}
+function chatHTML(){
+  const cfg=aiCfg(),ai=cfg.mode!=='builtin';
+  return `<div class="as-head"><div class="as-t"><span class="as-av">${ASK_ICON}</span><div><b>Assistant</b><small>${ai?'Claude · answers from your loaded reports':'Built-in · private, works offline'}</small></div></div>
+    <div class="as-hb"><button class="as-ib" id="asSet" title="Assistant settings" aria-label="Assistant settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></button>
+      <button class="as-ib" id="asClose" title="Close" aria-label="Close assistant"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div>
+    <div class="as-body" id="asBody" aria-live="polite">${CHAT.msgs.length?CHAT.msgs.map(m=>`<div class="as-m ${m.who}">${m.html}</div>`).join(''):
+      `<div class="as-m bot"><p><b>Hi! Ask me anything about Profit Compass or your loaded reports.</b></p><p>I can find numbers, explain why something changed, tell you what to do next, and show you where it is in the tool.</p></div>`}
+      ${CHAT.busy?'<div class="as-m bot as-typing"><i></i><i></i><i></i></div>':''}</div>
+    ${suggestionChips()}
+    <form class="as-in" id="asForm"><input id="asQ" placeholder="Ask about your sales, returns, stock or ads…" autocomplete="off" aria-label="Your question"><button class="btn primary" aria-label="Send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>`;
+}
+const ASK_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 01-11.6 7.1L4 20l1-4.6A8 8 0 1121 12z"/><path d="M9 10h.01M12 10h.01M15 10h.01"/></svg>';
+function drawChat(){
+  const p=$('#asPanel');p.innerHTML=chatHTML();
+  const b=$('#asBody');b.scrollTop=b.scrollHeight;
+  $('#asClose').onclick=()=>toggleChat(false);
+  $('#asSet').onclick=openAISettings;
+  $('#asForm').onsubmit=e=>{e.preventDefault();ask($('#asQ').value);};
+  $$('#asPanel [data-ask]').forEach(x=>x.onclick=()=>ask(x.dataset.ask));
+  if(!CHAT.busy)setTimeout(()=>{const i=$('#asQ');if(i&&CHAT.open&&matchMedia('(min-width:700px)').matches)i.focus();},30);
+}
+function toggleChat(open){CHAT.open=open==null?!CHAT.open:open;document.body.classList.toggle('as-on',CHAT.open);$('#asFab').setAttribute('aria-expanded',CHAT.open);if(CHAT.open)drawChat();}
+async function ask(question){
+  question=String(question||'').trim();if(!question||CHAT.busy)return;
+  CHAT.msgs.push({who:'me',html:esc(question)});
+  const cfg=aiCfg();
+  if(cfg.mode!=='builtin'&&((cfg.mode==='key'&&cfg.key)||(cfg.mode==='proxy'&&cfg.proxy))){
+    CHAT.busy=true;drawChat();
+    try{CHAT.msgs.push({who:'bot',html:await claudeAnswer(question)});}
+    catch(e){CHAT.msgs.push({who:'bot',html:`<p class="as-err">Couldn’t reach Claude (${esc(e.message)}). Here’s the built-in answer instead:</p>`+builtinAnswer(question)});}
+    CHAT.busy=false;drawChat();return;
+  }
+  let a;try{a=builtinAnswer(question);}catch(e){a='Something went wrong answering that. Please try rephrasing.';console.error(e);}
+  CHAT.msgs.push({who:'bot',html:a});drawChat();
+}
+function openAISettings(){
+  const c=aiCfg();
+  openModal(`<h2>Assistant settings</h2><div class="sub">Choose how the assistant answers.</div>
+    <div class="as-modes">
+      <label class="as-mode"><input type="radio" name="asm" value="builtin" ${c.mode==='builtin'?'checked':''}><div><b>Built-in (recommended for everyone)</b><span>Free, works for anyone — no Claude account needed. Answers come from your loaded reports inside this browser; nothing is sent anywhere.</span></div></label>
+      <label class="as-mode"><input type="radio" name="asm" value="proxy" ${c.mode==='proxy'?'checked':''}><div><b>Claude via team server</b><span>For a team: the owner sets up one small server with the company’s API key, and everyone else just enters its address. No Claude account needed for team members.</span></div></label>
+      <label class="as-mode"><input type="radio" name="asm" value="key" ${c.mode==='key'?'checked':''}><div><b>Claude with my own API key</b><span>Uses your Anthropic API key (from console.anthropic.com — separate from a Claude.ai subscription). Usage is billed to that key.</span></div></label>
+    </div>
+    <div id="asProxy" class="${c.mode==='proxy'?'':'hidden'}"><div class="fld"><label for="asPx">Team server address</label><input id="asPx" placeholder="https://profit-compass-ai.yourname.workers.dev" value="${esc(c.proxy)}"></div>
+      <div class="fld"><label for="asCd">Team code (if the owner set one)</label><input id="asCd" value="${esc(c.code)}"></div></div>
+    <div id="asKey" class="${c.mode==='key'?'':'hidden'}"><div class="fld"><label for="asK">Anthropic API key</label><input id="asK" type="password" placeholder="sk-ant-…" value="${esc(c.key)}"></div>
+      <div class="fld"><label for="asMd">Model</label><input id="asMd" value="${esc(c.model)}"></div>
+      <div class="note" style="margin-top:0">The key is saved only in this browser and is never included in backups. Don’t use this mode on a shared computer.</div></div>
+    <div class="note">In both Claude modes, a summary of your loaded reports (totals, top products, reasons, stock and ad figures) is sent to Anthropic with each question. Built-in mode sends nothing.</div>
+    <div class="mfoot"><button class="btn ghost" id="asCancel">Cancel</button><button class="btn primary" id="asSave">Save</button></div>`);
+  const sync=()=>{const m=document.querySelector('input[name=asm]:checked').value;$('#asProxy').classList.toggle('hidden',m!=='proxy');$('#asKey').classList.toggle('hidden',m!=='key');};
+  $$('input[name=asm]').forEach(r=>r.onchange=sync);
+  $('#asCancel').onclick=closeModal;
+  $('#asSave').onclick=()=>{
+    const m=document.querySelector('input[name=asm]:checked').value;
+    const n={mode:m,key:($('#asK').value||'').trim(),proxy:($('#asPx').value||'').trim(),code:($('#asCd').value||'').trim(),model:($('#asMd').value||'claude-sonnet-5-5').trim()};
+    if(m==='key'&&!n.key){toast('Paste your API key, or choose Built-in.');return;}
+    if(m==='proxy'&&!/^https:\/\//.test(n.proxy)){toast('Enter the team server address starting with https://');return;}
+    aiSave(n);CHAT.history=[];closeModal();toast(m==='builtin'?'Assistant: built-in mode':'Assistant: Claude mode on');if(CHAT.open)drawChat();
+  };
+}
+function mountAssistant(){
+  const fab=document.createElement('button');fab.id='asFab';fab.className='as-fab';fab.setAttribute('aria-label','Ask the assistant');fab.setAttribute('aria-expanded','false');
+  fab.innerHTML=ASK_ICON+'<span>Ask</span>';fab.onclick=()=>toggleChat();
+  const panel=document.createElement('aside');panel.id='asPanel';panel.className='as-panel';panel.setAttribute('aria-label','Assistant');
+  document.body.append(fab,panel);
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&CHAT.open&&!$('#scrim').classList.contains('on'))toggleChat(false);});
+  window.addEventListener('hashchange',()=>{if(CHAT.open)setTimeout(drawChat,0);});
+}
+
 /* ---------- boot ---------- */
 document.addEventListener('click',e=>{
   const g=e.target.closest('[data-go]');if(g){e.preventDefault();go(g.dataset.go);return;}
@@ -2251,7 +2757,9 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#scrim').classLi
 document.addEventListener('dragover',e=>e.preventDefault());
 document.addEventListener('drop',e=>{e.preventDefault();if(e.target.closest('.dz,#homeDrop'))return;const f=[...(e.dataTransfer?e.dataTransfer.files:[])];if(f.length)handleFiles(f,R.view!=='home'?R.view:null);});
 window.addEventListener('hashchange',render);
-window.__app={get DB(){return DB;},handleFiles,go,render};
+mountAssistant();
+document.addEventListener('click',e=>{if(e.target.closest('#asPanel [data-go-tab]')&&innerWidth<700)toggleChat(false);},true);
+window.__app={get DB(){return DB;},handleFiles,go,render,ask:q=>builtinAnswer(q)};
 (async()=>{
   const d=await dbLoad();
   if(d)DB=Object.assign({periods:[],returns:[],ads:[],inventory:[],settings:{}},d);
