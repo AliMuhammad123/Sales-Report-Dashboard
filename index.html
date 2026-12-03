@@ -1114,12 +1114,16 @@ function openData(){
   const f=fx(),curs=Object.keys(FX_DEFAULT).filter(c=>c!=='EUR');
   openModal(`<h2>My data</h2><div class="sub">Everything is stored in this browser only. Use Backup to move it to another computer.</div>
     ${['sales','returns','inventory','ads'].map(g).join('')}
+    <div class="mgroup"><h4>Language</h4><label class="f" style="font-size:13.5px;color:var(--ink)"><input type="checkbox" id="trOn" ${trOn()?'checked':''}> Show product names and customer comments in English</label>
+      <div class="note" style="margin-top:6px">Uses the English title from another marketplace when the same ASIN has one, otherwise your browser’s built-in translator (Chrome / Edge), otherwise a built-in word list. Translation happens on this computer — nothing is sent anywhere. ${Object.keys(TR).length?`${num(Object.keys(TR).length)} translations saved. <button class="lnk" id="trClr">Clear them</button>`:''}</div></div>
     <div class="mgroup"><h4>Currency rates (to euro)</h4><div class="chips">${curs.map(c=>`<label class="f">1 ${c} = €<input type="number" step="0.001" data-fx="${c}" value="${f[c]}" style="width:78px"></label>`).join('')}</div>
       <div class="note">Used only when several marketplaces with different currencies are added together.</div></div>
     <div class="mfoot" style="justify-content:space-between;flex-wrap:wrap"><div style="display:flex;gap:8px"><button class="btn small" id="bk">Backup</button><button class="btn small" id="rs">Restore</button><button class="btn small danger" id="wipe">Delete everything</button></div>
       <button class="btn primary" id="mClose">Done</button></div>`,true);
   $$('#modal [data-del]').forEach(b=>b.onclick=()=>{const [t,id]=b.dataset.del.split('|');const s=TYPES[t].store;DB[s]=DB[s].filter(x=>x.id!==id);dbSave();openData();render();});
   $$('#modal [data-fx]').forEach(i=>i.onchange=()=>{const v=+i.value;if(v>0){DB.settings=DB.settings||{};DB.settings.fx=DB.settings.fx||{};DB.settings.fx[i.dataset.fx]=v;dbSave();render();}});
+  $('#trOn').onchange=e=>{DB.settings=DB.settings||{};DB.settings.english=e.target.checked;dbSave();render();};
+  if($('#trClr'))$('#trClr').onclick=()=>{TR={};try{localStorage.removeItem(TR_KEY);}catch(e){}CACHE={};openData();render();};
   $('#bk').onclick=()=>downloadBlob('profit-compass-backup-'+new Date().toISOString().slice(0,10)+'.json','application/json',JSON.stringify(DB));
   $('#rs').onclick=()=>$('#restoreFile').click();
   $('#wipe').onclick=()=>{if(confirm('Delete every report stored in this browser? This cannot be undone.')){DB={periods:[],returns:[],ads:[],inventory:[],settings:DB.settings||{}};dbSave();closeModal();go('home');}};
@@ -1255,6 +1259,174 @@ function chart(id,cfg){
 }
 const PALETTE=['#1E3A66','#B8935A','#2B5E78','#B23A30','#6E7F9E','#8A6530','#4F8FB0','#C9A266','#4A6FA8','#76837F'];
 
+/* ==========================================================================
+   ENGLISH — every product name and customer comment is shown in English,
+   whatever the marketplace language. Order of preference:
+     1. the English title of the same ASIN from any loaded report (e.g. UK)
+     2. the browser's built-in on-device translator (Chrome/Edge), cached
+     3. a built-in word list for marble/homeware terms (instant, approximate)
+   Nothing is sent to a server. Turn it off under My data.
+   ========================================================================== */
+const TR_KEY='profitCompass.tr';
+let TR=(()=>{try{return JSON.parse(localStorage.getItem(TR_KEY)||'{}');}catch(e){return {};}})();
+const LANGMEMO=new Map();
+const trOn=()=>((DB.settings||{}).english)!==false;
+function langOf(t){t=String(t||'');if(LANGMEMO.has(t))return LANGMEMO.get(t);const l=t.length<8?'en':detectLang(t);LANGMEMO.set(t,l);return l;}
+let trQueue=new Map(),trTimer=null,trBusy=false;
+function T(text){
+  if(!text||!trOn())return text;
+  const hit=TR[text];if(hit)return hit.en;
+  const l=langOf(text);if(l==='en')return text;
+  if(!trQueue.has(text))trQueue.set(text,l);
+  clearTimeout(trTimer);trTimer=setTimeout(runTranslations,400);
+  return glossaryTranslate(text,l)||text;
+}
+/* English title for an ASIN: prefer a title that is already English in any loaded report */
+function englishTitles(){
+  return cached('enTitles',()=>{const m={};
+    const take=(asin,t)=>{if(!asin||!t||m[asin])return;if(langOf(t)==='en')m[asin]=t;};
+    (DB.periods||[]).forEach(p=>p.rows.forEach(r=>take(r.asin,r.title)));
+    (DB.inventory||[]).forEach(p=>p.rows.forEach(r=>take(r.asin,r.name)));
+    (DB.returns||[]).forEach(p=>p.rows.forEach(r=>take(r.asin,r.name)));
+    return m;});
+}
+function TA(asin,title){if(!trOn())return title;const e=asin&&englishTitles()[asin];return e||T(title);}
+const TRANSLATORS={};
+const withTimeout=(p,ms)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),ms))]);
+async function translatorFor(src){
+  if(src in TRANSLATORS)return TRANSLATORS[src];
+  try{
+    if(!('Translator' in self))return (TRANSLATORS[src]=null);
+    const o={sourceLanguage:src,targetLanguage:'en'};
+    const av=await withTimeout(Translator.availability(o),6000);
+    if(av==='unavailable')return (TRANSLATORS[src]=null);
+    const t=await withTimeout(Translator.create(o),180000);
+    return (TRANSLATORS[src]=t);
+  }catch(e){
+    // a first-time language download needs a click on the page; retry on the next one
+    if(/activation|gesture/i.test(String(e&&e.message))){if(!translatorFor.wait){translatorFor.wait=true;toast('Click anywhere to finish setting up English translation.');
+      document.addEventListener('pointerdown',()=>{translatorFor.wait=false;runTranslations();},{once:true});}return null;}
+    return (TRANSLATORS[src]=null);
+  }
+}
+async function runTranslations(){
+  if(trBusy||!trQueue.size||!trOn())return;
+  trBusy=true;
+  const jobs=[...trQueue.entries()];trQueue=new Map();
+  let done=0,changed=false;
+  const byLang={};jobs.forEach(([t,l])=>(byLang[l]=byLang[l]||[]).push(t));
+  for(const [l,texts] of Object.entries(byLang)){
+    const tr=await translatorFor(l);
+    for(const t of texts){
+      if(TR[t])continue;
+      let en=null,m='gl';
+      if(tr){try{en=await withTimeout(tr.translate(t),15000);m='ai';}catch(e){}}
+      if(!en){en=glossaryTranslate(t,l);if(!en)continue;}
+      TR[t]={en,m};changed=true;
+      if(++done%40===0)toast(`Translating to English… ${done} of ${jobs.length}`);
+    }
+  }
+  if(changed){try{localStorage.setItem(TR_KEY,JSON.stringify(TR));}catch(e){}
+    CACHE={};render();if(typeof CHAT!=='undefined'&&CHAT.open)drawChat();}
+  trBusy=false;
+  if(trQueue.size)runTranslations();
+}
+const GLOSSARY={
+  fr:{noir:'black',blanc:'white',gris:'grey',rouge:'red',bleu:'blue',vert:'green',dore:'gold',doré:'gold',argent:'silver',
+    marbre:'marble',pierre:'stone',bois:'wood',verre:'glass',acier:'steel',cuir:'leather',tissu:'fabric',
+    grand:'large',grande:'large',petit:'small',petite:'small',moyen:'medium',
+    ensemble:'set',lot:'set',jeu:'set',pièces:'pieces',pieces:'pieces',paire:'pair',
+    table:'table',chaise:'chair',lampe:'lamp',plateau:'tray',bol:'bowl',assiette:'plate',tasse:'cup',
+    vase:'vase',boîte:'box',boite:'box',coussin:'cushion',tapis:'rug',miroir:'mirror',bougie:'candle',
+    cuisine:'kitchen',salon:'living room',chambre:'bedroom',bureau:'desk',jardin:'garden',
+    sous:'coaster',dessous:'coaster',verre_:'glass',moderne:'modern',classique:'classic',adulte:'adult',échecs:'chess',echecs:'chess',reine:'queen',spatule:'spatula',récipient:'container',recipient:'container',savon:'soap',éponge:'sponge',bougie_:'candle',salle:'room',bain:'bath',épices:'spices',epices:'spices',sel:'salt',poivre:'pepper',beurre:'butter',bijoux:'jewellery',bague:'ring',rond:'round',ronde:'round',carré:'square',ovale:'oval',naturel:'natural',naturelle:'natural',décoration:'decoration',decoration:'decoration',cadeau:'gift',pour:'for',avec:'with',sans:'without',de:'of',et:'and'},
+  de:{schwarz:'black',weiß:'white',weiss:'white',grau:'grey',rot:'red',blau:'blue',grün:'green',gold:'gold',silber:'silver',
+    marmor:'marble',stein:'stone',holz:'wood',glas:'glass',stahl:'steel',leder:'leather',stoff:'fabric',
+    groß:'large',gross:'large',klein:'small',mittel:'medium',
+    set:'set',stück:'pieces',stueck:'pieces',paar:'pair',
+    tisch:'table',stuhl:'chair',lampe:'lamp',tablett:'tray',schale:'bowl',teller:'plate',tasse:'cup',
+    vase:'vase',box:'box',kissen:'cushion',teppich:'rug',spiegel:'mirror',kerze:'candle',
+    küche:'kitchen',wohnzimmer:'living room',schlafzimmer:'bedroom',schreibtisch:'desk',garten:'garden',
+    untersetzer:'coaster',ozeanisch:'oceanic',natürlich:'natural',rund:'round',eckig:'square',küchen:'kitchen',bad:'bathroom',geschenk:'gift',gewürze:'spices',salz:'salt',pfeffer:'pepper',butter:'butter',schmuck:'jewellery',ring:'ring',für:'for',mit:'with',ohne:'without',und:'and'},
+  es:{negro:'black',blanco:'white',gris:'grey',rojo:'red',azul:'blue',verde:'green',dorado:'gold',plata:'silver',
+    mármol:'marble',marmol:'marble',piedra:'stone',madera:'wood',vidrio:'glass',acero:'steel',cuero:'leather',tela:'fabric',
+    grande:'large',pequeño:'small',pequeno:'small',mediano:'medium',
+    juego:'set',conjunto:'set',piezas:'pieces',par:'pair',
+    mesa:'table',silla:'chair',lámpara:'lamp',lampara:'lamp',bandeja:'tray',cuenco:'bowl',plato:'plate',taza:'cup',
+    jarrón:'vase',jarron:'vase',caja:'box',cojín:'cushion',alfombra:'rug',espejo:'mirror',vela:'candle',
+    cocina:'kitchen',salón:'living room',dormitorio:'bedroom',escritorio:'desk',jardín:'garden',
+    posavasos:'coaster',para:'for',con:'with',sin:'without',de:'of',y:'and'},
+  it:{nero:'black',bianco:'white',grigio:'grey',rosso:'red',blu:'blue',verde:'green',oro:'gold',argento:'silver',
+    marmo:'marble',pietra:'stone',legno:'wood',vetro:'glass',acciaio:'steel',pelle:'leather',tessuto:'fabric',
+    grande:'large',piccolo:'small',medio:'medium',
+    set:'set',pezzi:'pieces',paio:'pair',
+    tavolo:'table',sedia:'chair',lampada:'lamp',vassoio:'tray',ciotola:'bowl',piatto:'plate',tazza:'cup',
+    vaso:'vase',scatola:'box',cuscino:'cushion',tappeto:'rug',specchio:'mirror',candela:'candle',
+    cucina:'kitchen',soggiorno:'living room',camera:'bedroom',scrivania:'desk',giardino:'garden',
+    sottobicchiere:'coaster',per:'for',con:'with',senza:'without',di:'of',e:'and'},
+  nl:{zwart:'black',wit:'white',grijs:'grey',rood:'red',blauw:'blue',groen:'green',goud:'gold',zilver:'silver',
+    marmer:'marble',steen:'stone',hout:'wood',glas:'glass',staal:'steel',leer:'leather',stof:'fabric',
+    groot:'large',klein:'small',
+    set:'set',stuks:'pieces',paar:'pair',
+    tafel:'table',stoel:'chair',lamp:'lamp',dienblad:'tray',kom:'bowl',bord:'plate',kop:'cup',
+    vaas:'vase',doos:'box',kussen:'cushion',tapijt:'rug',spiegel:'mirror',kaars:'candle',
+    keuken:'kitchen',woonkamer:'living room',slaapkamer:'bedroom',bureau:'desk',tuin:'garden',
+    onderzetter:'coaster',voor:'for',met:'with',zonder:'without',en:'and'}
+};
+function glossaryLookup(g,word){
+  if(!g||!word)return null;
+  if(g[word])return g[word];
+  const cuts=['es','en','er','em','s','i','e'];
+  for(const c of cuts){
+    if(word.length>c.length+2&&word.endsWith(c)){
+      const stem=word.slice(0,-c.length);
+      if(g[stem])return g[stem];
+      if(g[stem+'e'])return g[stem+'e'];
+    }
+  }
+  return null;
+}
+
+
+/* whole phrases first (they don't translate word by word), then single words */
+const PHRASES={
+  fr:[["jeu de société","board game"],["jeu d['’]échecs","chess set"],["faits? main","handmade"],["2 reines","2 queens"],["set d['’]échecs","chess set"],["échiquier","chessboard"],["fait main","handmade"],["fait à la main","handmade"],["faite à la main","handmade"],["fabriqué à la main","handmade"],["main[- ]fabriqué","handmade"],
+    ["dessous de verre","coasters"],["sous[- ]verres?","coasters"],["boîte de rangement","storage box"],["boîte à mouchoirs","tissue box"],["boîte à bijoux","jewellery box"],["porte[- ]savon","soap dish"],["porte[- ]éponge","sponge holder"],
+    ["porte[- ]ustensiles","utensil holder"],["porte[- ]bougie","candle holder"],["pilon et mortier","pestle and mortar"],["mortier et pilon","mortar and pestle"],["beurrier","butter dish"],["salière","salt cellar"],["cave à sel","salt cellar"],
+    ["plateau à bijoux","jewellery tray"],["vide[- ]poche","trinket dish"],["coupelle","small dish"],["en marbre","marble"],["en pierre","stone"],["en travertin","travertine"],["avec couvercle","with lid"],["de voyage","travel"],["pour adultes","for adults"],
+    ["noir et blanc","black and white"],["blanc et noir","white and black"],["de luxe","luxury"],["cuillère","spoon"],["couvercle","lid"],["étagère","shelf"],["organisateur","organiser"],["comptoir","countertop"],["rangement","storage"]],
+  de:[["schachspiel","chess set"],["schachbrett","chessboard"],["handgefertigt(e|er|es)?","handmade"],["handgemacht(e|er|es)?","handmade"],["mörser und stößel","mortar and pestle"],["mörser","mortar"],["stößel","pestle"],
+    ["2er[- ]set","set of 2"],["3er[- ]set","set of 3"],["4er[- ]set","set of 4"],["6er[- ]set","set of 6"],["salzkeller","salt cellar"],["salzstreuer","salt shaker"],["salzfass","salt cellar"],["butterdose","butter dish"],["butterschale","butter dish"],["untersetzer","coasters"],["schmuckschale","jewellery dish"],["schmucktablett","jewellery tray"],
+    ["seifenschale","soap dish"],["seifenhalter","soap holder"],["schwammhalter","sponge holder"],["taschentuchbox","tissue box"],["kosmetiktücherbox","tissue box"],["kerzenhalter","candle holder"],["utensilienhalter","utensil holder"],["mit deckel","with lid"],["deckel","lid"],["löffel","spoon"],["tablett","tray"],["schale","bowl"]],
+  it:[["scacchiera","chessboard"],["set di scacchi","chess set"],["scacchi","chess"],["fatto a mano","handmade"],["fatta a mano","handmade"],["sottobicchieri","coasters"],["mortaio e pestello","mortar and pestle"],["portaburro","butter dish"],["burriera","butter dish"],
+    ["saliera","salt cellar"],["portagioie","jewellery box"],["portasapone","soap dish"],["porta spugna","sponge holder"],["portacandele","candle holder"],["con coperchio","with lid"],["coperchio","lid"],["cucchiaio","spoon"],["in marmo","marble"]],
+  es:[["juego de ajedrez","chess set"],["tablero de ajedrez","chessboard"],["ajedrez","chess"],["hecho a mano","handmade"],["hecha a mano","handmade"],["posavasos","coasters"],["mortero","mortar"],["mantequera","butter dish"],["salero","salt cellar"],
+    ["joyero","jewellery box"],["jabonera","soap dish"],["portavelas","candle holder"],["con tapa","with lid"],["tapa","lid"],["cuchara","spoon"],["de mármol","marble"]],
+  nl:[["schaakspel","chess set"],["schaakbord","chessboard"],["handgemaakt(e)?","handmade"],["onderzetters","coasters"],["vijzel","mortar"],["botervloot","butter dish"],["zoutvat","salt cellar"],["zeepbakje","soap dish"],["met deksel","with lid"]],
+  pl:[["szachy","chess set"],["szachownica","chessboard"],["ręcznie robion\\w*","handmade"],["podkładki","coasters"],["moździerz","mortar"],["maselniczka","butter dish"],["solniczka","salt cellar"],["mydelniczka","soap dish"],["z pokrywką","with lid"],
+    ["marmurow\\w*","marble"],["marmur","marble"],["czarn\\w*","black"],["biał\\w*","white"],["zielon\\w*","green"],["złot\\w*","gold"],["kamienn\\w*","stone"],["do kuchni","for the kitchen"],["zestaw","set"],[" z "," with "],[" i "," and "],[" do "," for "]],
+  sv:[["schackspel","chess set"],["schackbräde","chessboard"],["handgjord\\w*","handmade"],["underlägg","coasters"],["mortel","mortar"],["smörask","butter dish"],["saltkar","salt cellar"],["tvålkopp","soap dish"],["med lock","with lid"],
+    ["marmor","marble"],["svart","black"],["vit","white"],["grön","green"],["guld","gold"],["sten","stone"],[" och "," and "],[" med "," with "],[" för "," for "]]
+};
+const DROP_WORDS={fr:/\b(le|la|les|l['’]|du|des|au|aux|à|en|d['’])\s*/gi,it:/\b(il|lo|la|i|gli|le|l['’]|del|della|dei|delle|in)\s+/gi,es:/\b(el|la|los|las|del|en)\s+/gi,de:/\b(der|die|das|den|dem|aus)\s+/gi,nl:/\b(de|het|van|uit)\s+/gi};
+function glossaryTranslate(text,lang){
+  const g=GLOSSARY[lang],P=PHRASES[lang];
+  if(!g&&!P)return '';
+  let t=' '+String(text)+' ',hits=0;
+  (P||[]).forEach(([re,en])=>{const r=new RegExp('(^|[^\\p{L}])'+re+'(?=[^\\p{L}]|$)','giu');t=t.replace(r,(m,pre)=>{hits++;return pre+en;});});
+  if(DROP_WORDS[lang])t=t.replace(DROP_WORDS[lang],'');
+  t=t.split(/(\s+|[,.;:()\-\/|&"'’]+)/).map(tok=>{
+    if(!/\p{L}/u.test(tok)||!g)return tok;
+    const k=tok.toLowerCase();
+    const en=glossaryLookup(g,k);
+    if(en){hits++;return /^\p{Lu}/u.test(tok)?en.charAt(0).toUpperCase()+en.slice(1):en;}
+    return tok;
+  }).join('');
+  t=t.replace(/\s{2,}/g,' ').trim();
+  return hits>0?t.charAt(0).toUpperCase()+t.slice(1):'';
+}
+
+
 
 /* ==========================================================================
    SALES dashboard
@@ -1278,11 +1450,11 @@ function salesAgg(label,country){
       const p=periodFor(label,m),c=curOfRows(p.rows,m);let ms=0,mu=0,mv=0;
       p.rows.forEach(r=>{
         const k=r.asin||r.title;if(!k)return;
-        const o=by[k]||(by[k]={key:k,asin:r.asin,title:r.title,sales:0,units:0,sess:0,hasSess:false,bbN:0,bbD:0,markets:new Set()});
+        const o=by[k]||(by[k]={key:k,asin:r.asin,title:TA(r.asin,r.title),sales:0,units:0,sess:0,hasSess:false,bbN:0,bbD:0,markets:new Set()});
         const s=conv(r.sales||0,c);
         o.sales+=s;o.units+=r.units||0;if(r.sessions!=null){o.sess+=r.sessions;o.hasSess=true;}
         if(r.bb!=null&&r.sessions>0){o.bbN+=r.bb*r.sessions;o.bbD+=r.sessions;}
-        if(!o.title&&r.title)o.title=r.title;o.markets.add(m);
+        if(!o.title&&r.title)o.title=TA(r.asin,r.title);o.markets.add(m);
         T.sales+=s;T.units+=r.units||0;T.orders+=r.orders||0;if(r.sessions!=null){T.sess+=r.sessions;T.hasSess=true;}
         if(r.bb!=null&&r.sessions>0){T.bbN+=r.bb*r.sessions;T.bbD+=r.sessions;}
         ms+=toEUR(r.sales||0,c);mu+=r.units||0;mv+=r.sessions||0;
@@ -1454,6 +1626,7 @@ function productModal(key){
   const rows=[];const labels=salesLabels('all');
   labels.forEach(l=>salesMarkets().forEach(mm=>{const p=periodFor(l,mm);if(!p)return;p.rows.forEach(r=>{if((r.asin||r.title)===key)rows.push({l,mm,cur:curOfRows(p.rows,mm),...r});});}));
   const t=rows[0]||{};
+  if(t.title)t.title=TA(t.asin,t.title);
   openModal(`<h2 style="font-size:17px;line-height:1.35">${esc(short(t.title||key,140))}</h2><div class="sub">${esc(t.asin||'')} · every country and period loaded</div>
     <div class="tw"><table class="t"><thead><tr><th class="l">Period</th><th class="l">Country</th><th>Sales</th><th>Units</th><th>Visits</th><th>Conversion</th><th>Buy Box</th></tr></thead><tbody>
     ${rows.map(r=>`<tr><td class="l">${esc(r.l)}</td><td class="l">${esc(mName(r.mm))}</td><td>${money(r.sales,r.cur)}</td><td>${num(r.units)}</td><td>${num(r.sessions)}</td><td>${r.sessions>0?pct(r.units/r.sessions*100):'–'}</td><td>${r.bb==null?'–':pct(r.bb,0)}</td></tr>`).join('')}
@@ -1548,9 +1721,9 @@ function buildDrop(){
       const inv=invFor(mk);
       const m={};
       const add=(rows,k)=>rows.forEach(r=>{const key=r.asin||r.title;if(!key)return;
-        if(!m[key])m[key]={asin:r.asin,title:r.title,B:{sales:0,units:0,sess:null,bb:null},A:{sales:0,units:0,sess:null,bb:null},inB:false,inA:false};
+        if(!m[key])m[key]={asin:r.asin,title:TA(r.asin,r.title),B:{sales:0,units:0,sess:null,bb:null},A:{sales:0,units:0,sess:null,bb:null},inB:false,inA:false};
         const o=m[key][k];o.sales+=r.sales||0;o.units+=r.units||0;if(r.sessions!=null)o.sess=(o.sess||0)+r.sessions;if(r.bb!=null)o.bb=r.bb;
-        m[key][k==='B'?'inB':'inA']=true;if(!m[key].title&&r.title)m[key].title=r.title;});
+        m[key][k==='B'?'inB':'inA']=true;if(!m[key].title&&r.title)m[key].title=TA(r.asin,r.title);});
       add(pB.rows,'B');add(pA.rows,'A');
       Object.values(m).forEach(p=>{
         const sB=per(p.B.sales,dB),sA=per(p.A.sales,dA),d=sA-sB;
@@ -1789,7 +1962,7 @@ function allReturns(){
     (DB.returns||[]).forEach(rep=>rep.rows.forEach(r=>{
       const k=[r.order,r.asin,r.date,r.qty,r.reason,r.dispo,r.fc,r.comment].join('|');
       if(seen.has(k))return;seen.add(k);
-      out.push(Object.assign({},r,{market:rowMarket(r,rep.country),month:retMonth(r.date),label:reasonLabel(r.reason)}));
+      out.push(Object.assign({},r,{name:TA(r.asin,r.name),nameOrig:r.name,comment:T(r.comment),commentOrig:r.comment,market:rowMarket(r,rep.country),month:retMonth(r.date),label:reasonLabel(r.reason)}));
     }));
     return out;
   });
@@ -2009,7 +2182,7 @@ function velocity(markets){
   return cached('vel|'+(markets||['*']).join(','),()=>{
     const v={},names={};let any=false;
     salesMarkets().forEach(m=>{if(markets&&!markets.includes(m))return;const lab=salesLabels(m);const p=periodFor(lab[lab.length-1],m);if(!p)return;any=true;
-      const d=labelDays(p.label);p.rows.forEach(r=>{if(!r.asin)return;v[r.asin]=(v[r.asin]||0)+(r.units||0)/d;if(r.title&&!names[r.asin])names[r.asin]=r.title;});});
+      const d=labelDays(p.label);p.rows.forEach(r=>{if(!r.asin)return;v[r.asin]=(v[r.asin]||0)+(r.units||0)/d;if(r.title&&!names[r.asin])names[r.asin]=TA(r.asin,r.title);});});
     return {v,names,any};
   });
 }
@@ -2024,8 +2197,8 @@ function invCtx(){
   const V=velocity(velMarkets);
   const by={};
   const get=(r)=>by[r.asin]||(by[r.asin]={asin:r.asin,name:'',avail:0,inbound:0,reserved:0,unsell:0,tpl:0,price:0,cost:0});
-  useF.forEach(m=>S.fba[m].rows.forEach(r=>{if(!r.asin)return;const o=get(r);o.avail+=r.avail||0;o.inbound+=r.inbound||0;o.reserved+=r.reserved||0;o.unsell+=r.unsell||0;if(!o.name)o.name=r.name;if(r.price)o.price=r.price;}));
-  useT.forEach(m=>S.tpl[m].rows.forEach(r=>{if(!r.asin)return;const o=get(r);o.tpl+=r.avail||0;if(!o.name)o.name=r.name;if(r.cartonCost&&r.cartonUnits)o.cost=r.cartonCost/r.cartonUnits;}));
+  useF.forEach(m=>S.fba[m].rows.forEach(r=>{if(!r.asin)return;const o=get(r);o.avail+=r.avail||0;o.inbound+=r.inbound||0;o.reserved+=r.reserved||0;o.unsell+=r.unsell||0;if(!o.name)o.name=TA(r.asin,r.name);if(r.price)o.price=r.price;}));
+  useT.forEach(m=>S.tpl[m].rows.forEach(r=>{if(!r.asin)return;const o=get(r);o.tpl+=r.avail||0;if(!o.name)o.name=TA(r.asin,r.name);if(r.cartonCost&&r.cartonUnits)o.cost=r.cartonCost/r.cartonUnits;}));
   const lo=invLow(),hi=invHigh();
   const rows=Object.values(by).map(o=>{
     const pd=V.v[o.asin]||0;if(!o.name)o.name=V.names[o.asin]||'';
@@ -2246,7 +2419,7 @@ function adsOverview(b,C){
 }
 function adsTable(b,C,mode){
   const A=C.A,cur=A.cur,st=mode==='p'?APr:ACm;
-  const names={};salesMarkets().forEach(m=>{const l=salesLabels(m);const p=periodFor(l[l.length-1],m);if(p)p.rows.forEach(r=>{if(r.asin&&!names[r.asin])names[r.asin]=r.title;});});
+  const names={};salesMarkets().forEach(m=>{const l=salesLabels(m);const p=periodFor(l[l.length-1],m);if(p)p.rows.forEach(r=>{if(r.asin&&!names[r.asin])names[r.asin]=TA(r.asin,r.title);});});
   let G=groupAds(A.rows,mode==='p'?(r=>r.asin):campKey,A.T.acos);
   const S=mode==='p'?salesAgg(A.label,AF.country):null;
   if(S)G.forEach(g=>{const s=S.by[g.asin];g.total=s?s.sales:null;g.tacos=g.total?g.cost/g.total*100:null;});
@@ -2382,7 +2555,7 @@ function productIndex(){
     (DB.inventory||[]).forEach(p=>p.rows.forEach(r=>add(r.asin,r.name)));
     (DB.returns||[]).forEach(p=>p.rows.forEach(r=>add(r.asin,r.name)));
     (DB.ads||[]).forEach(p=>p.rows.forEach(r=>add(r.asin,'')));
-    return Object.values(m).map(o=>Object.assign(o,{w:new Set(words(o.title))}));
+    return Object.values(m).map(o=>{const orig=o.title;o.title=TA(o.asin,orig);return Object.assign(o,{w:new Set([...words(o.title),...words(orig)])});});
   });
 }
 function findProducts(raw){
@@ -2570,7 +2743,7 @@ function aProduct(p){
       const ra=pa&&pa.rows.filter(r=>r.asin===asin),rb=pb&&pb.rows.filter(r=>r.asin===asin);
       const ag=x=>x&&x.length?{sales:sum(x,'sales'),units:sum(x,'units'),sess:sum(x,r=>r.sessions||0),bb:x[0].bb}:null;
       const A=ag(ra),B=ag(rb);if(!A&&!B)return;
-      if(!title&&ra&&ra[0])title=ra[0].title;
+      if(!title&&ra&&ra[0])title=TA(asin,ra[0].title);
       const c=curOfRows(pa.rows,m),k=B?labelDays(la)/labelDays(lb):1;
       const d=B&&B.sales>0?((A?A.sales:0)/(B.sales*k)-1)*100:null;
       const conv=A&&A.sess>0?A.units/A.sess*100:null,convB=B&&B.sess>0?B.units/B.sess*100:null;
