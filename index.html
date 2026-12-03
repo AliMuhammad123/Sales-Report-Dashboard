@@ -130,9 +130,20 @@ main{max-width:1320px;margin:0 auto;padding:22px 20px 70px}
 .in p{margin:0;font-size:13px;line-height:1.55;color:var(--ink-soft)}
 
 /* tables */
-.tw{overflow-x:auto;border-radius:16px;background:rgba(255,255,255,.88);box-shadow:var(--sh)}
+.tw{overflow:auto;max-height:min(72vh,860px);border-radius:16px;background:rgba(255,255,255,.96);box-shadow:var(--sh);overscroll-behavior:contain}
+.t thead{position:sticky;top:0;z-index:3}
+.t thead tr:first-child th{box-shadow:inset 0 -1px 0 var(--line)}
+.t .frow th{padding:5px 6px 7px;cursor:default;background:#F3F5F9;border-bottom:1px solid var(--line);box-shadow:0 6px 10px -8px rgba(16,24,40,.25)}
+.t .frow input{width:100%;min-width:64px;border:1px solid var(--line);border-radius:8px;padding:5px 7px;font-size:12px;font-weight:500;background:#fff;color:var(--ink)}
+.t .frow input:focus{outline:2px solid var(--brass);outline-offset:0;border-color:transparent}
+.t .frow input::placeholder{color:#A3ABBA}
+.count{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.pager{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;color:var(--ink-soft);font-weight:600}
+.pager button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:4px 11px;font-size:12.5px;font-weight:700;color:var(--ink-soft)}
+.pager button:hover{background:var(--surface-2)}
+.pager button.on{background:linear-gradient(180deg,#2A4A7F,#132B4D);color:#fff;border-color:transparent}
 table.t{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
-.t th{position:sticky;top:0;background:linear-gradient(180deg,#FFFFFF,#F3F5F9);text-align:right;font-weight:700;font-size:12px;color:var(--ink-soft);
+.t th{background:linear-gradient(180deg,#FFFFFF,#F3F5F9);text-align:right;font-weight:700;font-size:12px;color:var(--ink-soft);
   padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap;cursor:pointer;user-select:none}
 .t th:first-child,.t td:first-child{text-align:left}
 .t th.l,.t td.l{text-align:left}
@@ -148,7 +159,7 @@ table.t{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
 .pn small{color:var(--ink-faint);font-size:11px}
 .t tfoot td{font-weight:800;background:var(--surface-2);border-top:1px solid var(--line)}
 .count{font-size:12.5px;color:var(--ink-faint);margin:8px 2px}
-.more{text-align:center;margin-top:12px}
+.more{display:flex;justify-content:center;margin-top:12px}
 .tag{display:inline-block;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--dead-bg);color:var(--dead);white-space:nowrap}
 .tag.crit{background:var(--crit-bg);color:var(--crit)}.tag.warn{background:var(--warn-bg);color:var(--warn)}
 .tag.good{background:var(--good-bg);color:var(--good)}.tag.info{background:var(--info-bg);color:var(--info)}
@@ -1001,6 +1012,8 @@ function labelDays(l){
   if(d){const now=new Date(),end=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();
     if(d.getFullYear()===now.getFullYear()&&d.getMonth()===now.getMonth())return Math.max(1,now.getDate()-1);return end;}
   const m=String(l||'').match(/(\d{1,3})\s*days?/i);if(m)return +m[1];
+  const y=String(l||'').trim().match(/^(?:year\s*)?(20\d{2})$/i);
+  if(y){const Y=+y[1],now=new Date();if(Y===now.getFullYear())return Math.max(1,Math.round((now-new Date(Y,0,1))/864e5));return (Y%4===0&&(Y%100!==0||Y%400===0))?366:365;}
   return 30;
 }
 function suggestLabels(){
@@ -1186,21 +1199,53 @@ function barList(items,fmt,opt={}){
     <span class="rail"><i style="width:${Math.max(2,Math.abs(x.v)/mx*100)}%;${x.color?'background:'+x.color:''}"></i></span><span class="val">${fmt(x.v)}${x.em?`<em>${x.em}</em>`:''}</span></div>`).join('')||'<div class="note">Nothing to show.</div>'}</div>`;
 }
 /* sortable table: cols [{k,label,cls,fmt(row),val(row)}] */
+/* sortable, filterable table with a frozen header.
+   cols: [{k,label,cls,fmt(row),val(row)}] · state keeps sort, asc, size (10|50|'all') and per-column filters (fl) */
+const stripTags=h=>String(h==null?'':h).replace(/<[^>]+>/g,' ').replace(/&nbsp;/g,' ').replace(/&amp;/g,'&').replace(/\s+/g,' ').trim();
+function colVal(c,r){return c.val?c.val(r):r[c.k];}
+function isNumCol(c,rows){for(const r of rows){const v=colVal(c,r);if(v==null||v==='')continue;return typeof v==='number';}return false;}
+function matchFilter(f,c,r,numeric){
+  f=String(f).trim().toLowerCase();if(!f)return true;
+  const v=colVal(c,r);
+  if(numeric){
+    const n=typeof v==='number'?v:null,clean=x=>parseFloat(String(x).replace(/[,€£$%\s]/g,''));
+    let m=f.match(/^(>=|<=|>|<|=)\s*(-?[\d.,]+)/);
+    if(m){if(n==null||!isFinite(n))return false;const x=clean(m[2]);return m[1]==='>'?n>x:m[1]==='<'?n<x:m[1]==='>='?n>=x:m[1]==='<='?n<=x:Math.abs(n-x)<1e-9;}
+    m=f.match(/^(-?[\d.,]+)\s*(?:-|to|–)\s*(-?[\d.,]+)$/);
+    if(m){if(n==null||!isFinite(n))return false;return n>=clean(m[1])&&n<=clean(m[2]);}
+  }
+  const hay=(stripTags(c.fmt?c.fmt(r):'')+' '+(v==null?'':String(v))).toLowerCase();
+  return f.split(/\s+/).every(w=>hay.includes(w));
+}
+function pagerHTML(id,size,total){
+  if(total<=10)return '';
+  return `<div class="pager" role="group" aria-label="Rows to show">Show ${[10,50,'all'].map(n=>`<button data-size="${id}|${n}" class="${String(size)===String(n)?'on':''}">${n==='all'?'All':n}</button>`).join('')}</div>`;
+}
 function table(id,cols,rows,state,opt={}){
-  const sk=state.sort||cols[1].k,asc=!!state.asc;
+  const sk=state.sort||cols[1].k,asc=!!state.asc,fl=state.fl||(state.fl={}),size=state.size||50;
+  const num_=Object.fromEntries(cols.map(c=>[c.k,isNumCol(c,rows)]));
+  const active=cols.filter(c=>fl[c.k]&&String(fl[c.k]).trim());
+  const filtered=active.length?rows.filter(r=>active.every(c=>matchFilter(fl[c.k],c,r,num_[c.k]))):rows;
   const c=cols.find(x=>x.k===sk)||cols[1];
-  const val=c.val||(r=>r[c.k]);
-  const sorted=[...rows].sort((a,b)=>{const x=val(a),y=val(b);if(typeof x==='string'||typeof y==='string')return asc?String(x).localeCompare(String(y)):String(y).localeCompare(String(x));return asc?(x??-Infinity)-(y??-Infinity):(y??-Infinity)-(x??-Infinity);});
-  const shown=sorted.slice(0,state.shown||50);
-  return `<div class="count">${shown.length} of ${num(rows.length)} ${opt.noun||'rows'}${opt.countNote?' · '+opt.countNote:''}</div>
-  <div class="tw"><table class="t" id="${id}"><thead><tr>${cols.map(x=>`<th data-sort="${x.k}" class="${x.cls||''}${x.k===sk?' sorted'+(asc?' asc':''):''}" title="Sort by ${esc(x.label)}">${x.label}</th>`).join('')}</tr></thead>
-  <tbody>${shown.map((r,i)=>`<tr class="${opt.rowClick?'click':''}" data-i="${i}"${opt.key?` data-key="${esc(opt.key(r))}"`:''}>${cols.map(x=>`<td class="${x.cls||''}">${x.fmt?x.fmt(r):esc(r[x.k])}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${cols.length}" style="text-align:center;padding:28px;color:var(--ink-faint)">${opt.empty||'Nothing matches these filters.'}</td></tr>`}</tbody>
+  const val=r=>colVal(c,r);
+  const sorted=[...filtered].sort((a,b)=>{const x=val(a),y=val(b);if(typeof x==='string'||typeof y==='string')return asc?String(x).localeCompare(String(y)):String(y).localeCompare(String(x));return asc?(x??-Infinity)-(y??-Infinity):(y??-Infinity)-(x??-Infinity);});
+  const shown=size==='all'?sorted:sorted.slice(0,size);
+  return `<div class="count"><span>${num(shown.length)} of ${num(filtered.length)} ${opt.noun||'rows'}${active.length?` (filtered from ${num(rows.length)}) <button class="lnk" data-clearfl="${id}">Clear column filters</button>`:''}${opt.countNote?' · '+opt.countNote:''}</span>${pagerHTML(id,size,filtered.length)}</div>
+  <div class="tw"><table class="t" id="${id}"><thead><tr>${cols.map(x=>`<th data-sort="${x.k}" class="${x.cls||''}${x.k===sk?' sorted'+(asc?' asc':''):''}" title="Sort by ${esc(x.label)}">${x.label}</th>`).join('')}</tr>
+  <tr class="frow">${cols.map(x=>`<th class="${x.cls||''}"><input data-fk="${id}|${x.k}" value="${esc(fl[x.k]||'')}" placeholder="${num_[x.k]?'e.g. >100':'Filter…'}" aria-label="Filter ${esc(stripTags(x.label))}" title="${num_[x.k]?'Type >100, <5, 10-50 or a number':'Type to filter this column'}"></th>`).join('')}</tr></thead>
+  <tbody>${shown.map((r,i)=>`<tr class="${opt.rowClick?'click':''}" data-i="${i}"${opt.key?` data-key="${esc(opt.key(r))}"`:''}>${cols.map(x=>`<td class="${x.cls||''}">${x.fmt?x.fmt(r):esc(r[x.k])}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${cols.length}" style="text-align:center;padding:28px;color:var(--ink-faint)">${active.length?'No rows match the column filters.':opt.empty||'Nothing matches these filters.'}</td></tr>`}</tbody>
   ${opt.foot?`<tfoot><tr>${opt.foot}</tr></tfoot>`:''}</table></div>
-  ${sorted.length>shown.length?`<div class="more"><button class="btn small" data-more="${id}">Show ${Math.min(50,sorted.length-shown.length)} more</button></div>`:''}`;
+  ${filtered.length>10?`<div class="more">${pagerHTML(id,size,filtered.length)}</div>`:''}`;
 }
 function wireTable(id,state,rerender){
   $$(`#${id} th[data-sort]`).forEach(th=>th.onclick=()=>{const k=th.dataset.sort;if(state.sort===k)state.asc=!state.asc;else{state.sort=k;state.asc=false;}rerender();});
-  const m=document.querySelector(`[data-more="${id}"]`);if(m)m.onclick=()=>{state.shown=(state.shown||50)+50;rerender();};
+  $$(`[data-size^="${id}|"]`).forEach(b=>b.onclick=()=>{const v=b.dataset.size.split('|')[1];state.size=v==='all'?'all':+v;rerender();});
+  const cl=document.querySelector(`[data-clearfl="${id}"]`);if(cl)cl.onclick=()=>{state.fl={};rerender();};
+  $$(`[data-fk^="${id}|"]`).forEach(inp=>{
+    inp.onclick=e=>e.stopPropagation();
+    inp.oninput=()=>{const k=inp.dataset.fk.split('|')[1];(state.fl||(state.fl={}))[k]=inp.value;clearTimeout(wireTable._t);
+      wireTable._t=setTimeout(()=>{const pos=inp.selectionStart;rerender();const n=document.querySelector(`[data-fk="${id}|${k}"]`);if(n){n.focus();try{n.setSelectionRange(pos,pos);}catch(e){}}},260);};
+  });
 }
 function pn(title,sub){return `<div class="pn"><b>${esc(short(title||sub,90))}</b><small>${esc(sub||'')}</small></div>`;}
 function chart(id,cfg){
@@ -1657,14 +1702,14 @@ function renderDrop(){
       <td><div class="drop-eff">${f?`<div class="drop-eff-n"><span class="h l">${[[f[3],'e-s','Stock-outs'],[f[2],'e-p','Price'],[f[1],'e-c','Conversion'],[f[0],'e-t','Visits']].filter(x=>x[0]<0).map(x=>seg(...x)).join('')}</span><span class="h r">${[[f[0],'e-t','Visits'],[f[1],'e-c','Conversion'],[f[2],'e-p','Price']].filter(x=>x[0]>0).map(x=>seg(...x)).join('')}</span></div>`:'<span class="dim">needs sessions</span>'}</div><div class="drop-main">${main}</div></td>
     </tr>`;}).join('');
 
-  const L=dropApply(D),shown=L.slice(0,dropState.shown);
+  const L=dropApply(D),dsz=dropState.size||50,shown=dsz==='all'?L:L.slice(0,dsz);
   const rOpts=['all',...D.reasons.map(r=>r.key)];
   body.innerHTML=`
     ${I.length?`<div class="ins">${I.map(x=>`<div class="in ${x.t}"><h4>${x.h}</h4><p>${x.b}</p></div>`).join('')}</div>`:''}
     <div class="sec-head"><span class="sec-num">By country</span><div class="t">Which marketplace lost the most, and why</div>
       <div class="d">All money is a 30-day rate in euros, so periods of different length compare fairly. The last column splits each change into
         <span class="lg e-t"></span>visits, <span class="lg e-c"></span>conversion and <span class="lg e-p"></span>price and <span class="lg e-s"></span>stock-outs; bars left of the line are losses.</div></div>
-    <div class="card" style="padding:4px 0;overflow-x:auto"><table class="t drop-tbl"><thead><tr>
+    <div class="tw"><table class="t drop-tbl"><thead><tr>
       <th>Country</th><th>Sales a month</th><th>Change</th><th>Share of drop</th><th>Visits</th><th>Conversion</th><th>Avg price</th><th>Buy Box</th><th>What drove it</th>
     </tr></thead><tbody>${countryRows}</tbody></table></div>
 
@@ -1683,8 +1728,8 @@ function renderDrop(){
       <label class="fsel">Reason<select id="dropR">${rOpts.map(k=>`<option value="${k}"${dropState.reason===k?' selected':''}>${k==='all'?'All reasons':DROP_REASON[k].label}</option>`).join('')}</select></label>
       <button class="btn small" id="dropExport">Export CSV</button>
     </div>
-    <div class="rb-count">${shown.length} of ${L.length} products that fell</div>
-    <div style="overflow-x:auto"><table class="t drop-ptbl"><thead><tr>
+    <div class="count"><span>${shown.length} of ${L.length} products that fell</span>${pagerHTML('dropP',dsz,L.length)}</div>
+    <div class="tw"><table class="t drop-ptbl"><thead><tr>
       <th>Product</th><th>Country</th><th>Before</th><th>After</th><th>Lost</th><th>Visits</th><th>Conversion</th><th>Buy Box</th><th>Stock now</th><th>Reason</th>
     </tr></thead><tbody>
     ${shown.map(p=>`<tr data-sku="${esc(p.asin||'')}" class="svr-row" title="${esc(DROP_REASON[p.reason]?DROP_REASON[p.reason].fix:'').replace(/"/g,'&quot;')}">
@@ -1698,11 +1743,11 @@ function renderDrop(){
       <td class="mono">${p.stock==null?'<span class="dim">–</span>':p.stock===0?'<b class="a-crit">0</b>':num(p.stock)}</td>
       <td><span class="drop-tag r-${p.reason}">${DROP_REASON[p.reason]?DROP_REASON[p.reason].label:'–'}</span></td></tr>`).join('')||'<tr><td colspan="10" class="none">No products fell under these filters.</td></tr>'}
     </tbody></table></div>
-    ${L.length>shown.length?`<div class="today-cta"><button class="btn small" id="dropMore">Show ${Math.min(25,L.length-shown.length)} more</button></div>`:''}
+    ${L.length>10?`<div class="more">${pagerHTML('dropP',dsz,L.length)}</div>`:''}
     <p class="cmp-foot">Sales are scaled to a 30-day rate using the days in each period, then converted to euros. Each product's change is split into visits, conversion and price;
       together with stock-outs they add up exactly to each country's change. Hover a product for the suggested fix.</p>`;
 
-  const rr=()=>{dropState.shown=25;renderDrop();};
+  const rr=()=>{renderDrop();};
   $('#dropB').onchange=e=>{dropState.before=e.target.value;rr();};
   $('#dropA').onchange=e=>{dropState.after=e.target.value;rr();};
   $('#dropC').onchange=e=>{dropState.country=e.target.value;rr();};
@@ -1714,7 +1759,7 @@ function renderDrop(){
   document.querySelectorAll('tr[data-dropc]').forEach(tr=>tr.onclick=()=>{dropState.country=tr.dataset.dropc;rr();
     const t=document.querySelector('.drop-ptbl');if(t)t.scrollIntoView({behavior:'smooth',block:'start'});});
   $('#dropExport').onclick=exportDropCSV;
-  const m=$('#dropMore');if(m)m.onclick=()=>{dropState.shown+=25;renderDrop();};
+  $$('[data-size^="dropP|"]').forEach(b=>b.onclick=()=>{const v=b.dataset.size.split('|')[1];dropState.size=v==='all'?'all':+v;renderDrop();});
 }
 
 function exportDropCSV(){
@@ -2429,7 +2474,7 @@ function aWhyDrop(c){
   const drv=x=>{if(!x.drvOk)return '';const neg=x.drv.map((v,i)=>[v,i]).filter(z=>z[0]<0).sort((a,b)=>a[0]-b[0]);return neg.length?names[neg[0][1]]:'';};
   const list=c?both.filter(x=>x.market===c):both.filter(x=>x.delta<0).sort((a,b)=>a.delta-b.delta);
   let out=`<b>${esc(D.B)} → ${esc(D.A)}:</b> sales ${ch<0?'fell':'rose'} <b>${Math.abs(ch).toFixed(1)}%</b> (${fE(D.totB)} → ${fE(D.totA)} a month, all countries).`;
-  if(!list.length)out+=`<p>No country fell${c?' in '+esc(mName(c)):''}.</p>`;
+  if(!list.length)out+=`<p>${ch>=0&&!c?'Overall sales did not drop — they grew. ':''}No country fell${c?' in '+esc(mName(c)):''}.${ch>=0?' Some products still lost sales:':''}</p>`;
   else out+=mini(['Country','Change','Share of drop','Main cause'],list.slice(0,6).map(x=>[esc(x.name),`<span class="${x.delta<0?'down':'up'}">${sgnPct(x.pct)}</span>`,x.share!=null?Math.round(x.share)+'%':'–',esc(drv(x)||'–')]));
   const prods=D.products.filter(p=>p.delta<0&&(!c||p.market===c)).sort((a,b)=>a.delta-b.delta).slice(0,5);
   if(prods.length)out+=`<p><b>Products that lost the most:</b></p>`+ul(prods.map(p=>`${esc(short(p.title||p.asin,48))} (${esc(p.country)}): <b>${fE(p.delta)}</b>/month — ${esc(DROP_REASON[p.reason]?DROP_REASON[p.reason].label:'')}`));
@@ -2515,15 +2560,74 @@ function aAds(c,q){
     `${by('waste').length} campaign(s) spending with no sales (${money(sum(by('waste'),'cost'),A.cur)}), ${by('win').length} winner(s)`])+link('ads/overview','Open Ads overview');
 }
 function aProduct(p){
-  const asin=p.asin,parts=[`<b>${esc(short(p.title||asin,90))}</b> <small>${esc(asin)}</small>`];
+  const asin=p.asin,out=[`<p><b>${esc(short(p.title||asin,110))}</b><br><small>${esc(asin)}</small></p>`],todo=[],good=[];
+  let title=p.title;
+  // ---- sales: latest vs previous period, per country ----
   if(hasData('sales')){
-    const rows=[];salesMarkets().forEach(m=>{const L=salesLabels(m);L.slice(-2).forEach(l=>{const per=periodFor(l,m);(per?per.rows:[]).filter(r=>r.asin===asin).forEach(r=>rows.push([esc(l),esc(mName(m)),money(r.sales,curOfRows(per.rows,m)),num(r.units),r.sessions>0?pct(r.units/r.sessions*100):'–',r.bb==null?'–':pct(r.bb,0)]));});});
-    parts.push(rows.length?'<p><b>Sales</b></p>'+mini(['Period','Country','Sales','Units','Conv.','Buy Box'],rows):'<p>Not in the loaded sales reports.</p>');
+    const rows=[];let cur=null,prev=null,storeConv=null,storeBB=null;
+    salesMarkets().forEach(m=>{const L=salesLabels(m),la=L[L.length-1],lb=L[L.length-2];
+      const pa=periodFor(la,m),pb=lb?periodFor(lb,m):null;
+      const ra=pa&&pa.rows.filter(r=>r.asin===asin),rb=pb&&pb.rows.filter(r=>r.asin===asin);
+      const ag=x=>x&&x.length?{sales:sum(x,'sales'),units:sum(x,'units'),sess:sum(x,r=>r.sessions||0),bb:x[0].bb}:null;
+      const A=ag(ra),B=ag(rb);if(!A&&!B)return;
+      if(!title&&ra&&ra[0])title=ra[0].title;
+      const c=curOfRows(pa.rows,m),k=B?labelDays(la)/labelDays(lb):1;
+      const d=B&&B.sales>0?((A?A.sales:0)/(B.sales*k)-1)*100:null;
+      const conv=A&&A.sess>0?A.units/A.sess*100:null,convB=B&&B.sess>0?B.units/B.sess*100:null;
+      const visD=A&&B&&B.sess>0?(A.sess/(B.sess*k)-1)*100:null;
+      rows.push({m,la,lb,c,A,B,d,conv,convB,visD});
+    });
+    const all=salesAgg(salesLabels('all').slice(-1)[0],'all');if(all){storeConv=all.tot.conv;storeBB=all.tot.bb;}
+    if(rows.length){
+      out.push('<p><b>Sales</b> (latest period vs the one before)</p>'+mini(['Country','Sales','Change','Visits','Conv.','Buy Box'],rows.map(r=>[
+        `${esc(mName(r.m))}<br><small>${esc(r.la)}</small>`,r.A?money(r.A.sales,r.c):'–',
+        r.d==null?(r.B?'':'<span class="tag info">new</span>'):`<span class="${r.d<0?'down':'up'}">${r.d>0?'+':''}${r.d.toFixed(0)}%</span>`,
+        r.A?num(r.A.sess)+(r.visD!=null?` <small class="${r.visD<0?'down':'up'}">${r.visD>0?'+':''}${r.visD.toFixed(0)}%</small>`:''):'–',
+        r.conv==null?'–':`<span class="${storeConv&&r.conv<storeConv*0.7?'down':''}">${pct(r.conv)}</span>`,
+        r.A&&r.A.bb!=null?`<span class="${r.A.bb<90?'down':''}">${pct(r.A.bb,0)}</span>`:'–'])));
+      rows.forEach(r=>{const n=esc(mName(r.m));
+        if(r.B&&(!r.A||r.A.units===0))todo.push(`<b>${n}: it stopped selling</b> (sold ${num(r.B.units)} in ${esc(r.lb)}). Check that the listing is active and in stock there.`);
+        else if(r.A){
+          if(r.A.bb!=null&&r.A.bb<90)todo.push(`<b>${n}: win back the Buy Box</b> — only ${pct(r.A.bb,0)} of visits saw your offer. Check for another seller on the listing and that your price isn’t above the Featured Offer price.`);
+          if(r.conv!=null&&storeConv&&r.conv<storeConv*0.7&&r.A.sess>=30)todo.push(`<b>${n}: lift conversion</b> — ${pct(r.conv)} vs your store average of ${pct(storeConv)}. ${r.A.sess>=100?'Plenty of shoppers see it but few buy: ':''}compare the price with competitors, improve the main image and first bullet points, and check recent reviews.`);
+          if(r.visD!=null&&r.visD<-15)todo.push(`<b>${n}: visits fell ${Math.abs(r.visD).toFixed(0)}%.</b> Check its ads (paused or budget cut), its search rank for the main keywords, and whether it lost a badge or deal.`);
+          if(r.convB!=null&&r.conv!=null&&r.conv<r.convB-1.5&&!(storeConv&&r.conv<storeConv*0.7))todo.push(`<b>${n}: conversion dropped</b> from ${pct(r.convB)} to ${pct(r.conv)}. Look for a price change, new negative reviews or a competitor undercutting it.`);
+          if(r.d!=null&&r.d>15)good.push(`${n}: sales up ${r.d.toFixed(0)}%`);
+          if(storeConv&&r.conv!=null&&r.conv>=storeConv*1.2&&r.A.sess>=30)good.push(`${n}: converts well (${pct(r.conv)})`);
+        }});
+    } else out.push('<p>Not in the loaded sales reports.</p>');
   }
-  if(hasData('inventory'))withFilters(()=>{const r=invCtx().rows.find(x=>x.asin===asin);parts.push(r?`<p><b>Stock:</b> ${num(r.avail)} available, ${num(r.inbound)} inbound${r.tpl?`, ${num(r.tpl)} in own warehouse`:''} — <b>${IST[r.st].l}</b>${r.cover!=null?` (${dec(r.cover,0)} days)`:''}.</p>`:'<p>Not in the inventory snapshots.</p>');});
-  if(hasData('returns')){const rr=allReturns().filter(r=>r.asin===asin);if(rr.length){const by={};rr.forEach(r=>by[r.label]=(by[r.label]||0)+r.qty);parts.push(`<p><b>Returns:</b> ${num(sum(rr,'qty'))} units — ${Object.entries(by).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([l,n])=>esc(l)+' ('+n+')').join(', ')}.</p>`);}else parts.push('<p><b>Returns:</b> none.</p>');}
-  if(hasData('ads')){const L=adsLabels('all'),A=adsAgg(L[L.length-1],'all');const ar=A?A.rows.filter(r=>r.asin===asin):[];if(ar.length){const c=sum(ar,'cost'),s=sum(ar,'sales');parts.push(`<p><b>Ads (${esc(A.label)}):</b> spend ${money(c,A.cur)}, ad sales ${money(s,A.cur)}, ACOS ${s?pct(c/s*100):'no sales'}.</p>`);}}
-  return parts.join('')+link('sales/products','Open Sales → Products');
+  // ---- stock ----
+  if(hasData('inventory'))withFilters(()=>{const r=invCtx().rows.find(x=>x.asin===asin);
+    if(r){out.push(`<p><b>Stock:</b> ${num(r.avail)} available on Amazon, ${num(r.inbound)} inbound${r.tpl?`, ${num(r.tpl)} in your own warehouse`:''} — <b>${IST[r.st].l}</b>${r.cover!=null?` (about ${dec(r.cover,0)} days at ${dec(r.perDay)} a day)`:''}.</p>`);
+      if(r.st==='out')todo.unshift(`<b>Restock now</b> — it’s out of stock on Amazon while it sells about ${dec(r.perDay)} a day. Every day out of stock loses sales and search rank.`);
+      else if(r.st==='low')todo.unshift(`<b>Restock soon</b> — only about ${dec(r.cover,0)} days of stock left on Amazon.`);
+      else if(r.st==='over')todo.push(`<b>Overstocked</b> (${dec(r.cover,0)} days). A coupon or more ad budget would turn stock into sales and free up cash.`);
+      if(r.unsell)todo.push(`<b>${num(r.unsell)} unsellable units</b> on Amazon — create a removal or disposal order, and check if any are claimable.`);}
+    else out.push('<p><b>Stock:</b> not in the inventory snapshots.</p>');});
+  // ---- returns ----
+  if(hasData('returns')){const rr=allReturns().filter(r=>r.asin===asin);
+    if(rr.length){const by={};rr.forEach(r=>by[r.label]=(by[r.label]||0)+r.qty);const top=Object.entries(by).sort((a,b)=>b[1]-a[1]);
+      let sold=0;salesMarkets().forEach(m=>{const S=soldIndex(m,'all');if(S&&S.m[asin])sold+=S.m[asin].units;});
+      const qty=sum(rr,'qty'),rate=sold?qty/sold*100:null;
+      out.push(`<p><b>Returns:</b> ${num(qty)} units${rate!=null?` (about ${pct(rate)} of units sold)`:''} — ${top.slice(0,3).map(([l,n])=>esc(l)+' ('+n+')').join(', ')}.</p>`);
+      const f=fixFor(top[0][0]);
+      if((rate!=null&&rate>=8)||(f.own&&top[0][1]>=2))todo.push(`<b>Reduce returns</b> — the main reason is “${esc(top[0][0])}”. ${esc(f.fix)}`);
+      const cl=rr.filter(isClaim);if(cl.length)todo.push(`<b>Claim ${num(sum(cl,'qty'))} unit${sum(cl,'qty')===1?'':'s'}</b> damaged by Amazon or the carrier ${link('returns/claims','Claims list')}`);
+    } else {out.push('<p><b>Returns:</b> none in the loaded report.</p>');good.push('no returns');}}
+  // ---- ads ----
+  if(hasData('ads')){const L=adsLabels('all'),A=adsAgg(L[L.length-1],'all');const ar=A?A.rows.filter(r=>r.asin===asin):[];
+    if(ar.length){const c=sum(ar,'cost'),s2=sum(ar,'sales'),acos=s2?c/s2*100:null,avg=A.T.acos;
+      out.push(`<p><b>Ads (${esc(A.label)}):</b> spend ${money(c,A.cur)}, ad sales ${money(s2,A.cur)}, ACOS ${acos==null?'no sales':pct(acos)}${avg?` (your average ${pct(avg)})`:''}.</p>`);
+      if(c>0&&!s2)todo.push(`<b>Ads are spending with no sales</b> (${money(c,A.cur)}). Pause the weak targets or lower bids until conversion is fixed.`);
+      else if(acos!=null&&avg&&acos>Math.max(30,avg*2))todo.push(`<b>Ads are too expensive</b> (ACOS ${pct(acos)}). Lower bids on broad/auto targets and add negative keywords.`);
+      else if(acos!=null&&avg&&acos<=avg)good.push(`ads are efficient (ACOS ${pct(acos)})`);}
+    else if(hasData('ads'))todo.push(`<b>Not advertised</b> in ${esc(A?A.label:'the latest period')}. If stock and conversion are healthy, a small Sponsored Products campaign can bring more visits.`);}
+  if(todo.length)out.push(`<p><b>What to improve, most important first:</b></p><ol>${todo.slice(0,6).map(t=>`<li>${t}</li>`).join('')}</ol>`);
+  else out.push(`<p><b>Nothing urgent to fix.</b> ${good.length?'Good signs: '+good.join(', ')+'. ':''}To grow it further, give it more ad budget and make sure stock keeps up.</p>`);
+  if(todo.length&&good.length)out.push(`<p><small>Going well: ${good.join(', ')}.</small></p>`);
+  if(!['sales','returns','inventory','ads'].some(hasData))return 'Add your reports first and I’ll show how this product is doing.';
+  return out.join('')+link('sales/products','Open Sales → Products');
 }
 function aActions(){
   const acts=[];
@@ -2549,7 +2653,7 @@ function builtinAnswer(raw){
   const q=String(raw).toLowerCase().trim();
   if(!q)return '';
   if(/^(hi|hello|hey|salam|assalam|aoa|good (morning|afternoon|evening))\b/.test(q)&&q.length<30)
-    return `Hello! I can answer questions about Profit Compass and the reports loaded in it — for example “Why did sales drop?”, “What is out of stock?” or “How do I download the returns report?”`;
+    return `Hello, I’m Nudge! I can answer questions about Profit Compass and the reports loaded in it — for example “Why did sales drop?”, “What is out of stock?” or “How do I download the returns report?”`;
   if(/thank/.test(q)&&q.length<30)return 'You’re welcome!';
   const c=findCountry(raw),period=findPeriod(raw),area=areaOf(q);
   if(/(what|which).*(loaded|uploaded|data do (you|i) have)|what reports? (do i|have i|are)/.test(q))return aStatus();
@@ -2576,6 +2680,11 @@ function builtinAnswer(raw){
       `<b>Inventory</b> — Overview (needs attention), Products. ${link('inventory','Open')}`,
       `<b>Ads</b> — Overview, Campaigns, Products. ${link('ads','Open')}`])+'You can ask me things like “Which country lost the most sales?” or “What should I restock?”';
   if(/(what|which).*(loaded|uploaded|data do (you|i) have)|what reports? (do i|have i)/.test(q))return aStatus();
+  // a specific product (ASIN or name) wins over general questions
+  const P=findProducts(raw);
+  const productCue=/asin|product|item|how is|how’s|doing|perform|about|status|details|improve|better|fix|why|sell|sales|stock|return|ads?\b/.test(q)||/\bB0[A-Z0-9]{8}\b/i.test(raw);
+  if(P.length===1&&(productCue||!area))return aProduct(P[0]);
+  if(P.length>1&&productCue)return `I found several matching products — which one?`+ul(P.map(p=>`<button class="as-chip-in" data-ask="${esc('How is '+p.asin+' doing?')}">${esc(short(p.title||p.asin,60))} (${esc(p.asin)})</button>`));
   // action plan
   if(/what should i do|what to do|action|improve|increase|grow|boost|priorit|focus|recommend|suggest|plan/.test(q)&&!/how do i (download|get)/.test(q))return aActions();
   if(/product|seller|item|asin/.test(q)&&!/return|stock|ad\b|ads|campaign/.test(q)&&!findProducts(raw).length){
@@ -2585,10 +2694,6 @@ function builtinAnswer(raw){
   // why drop / change
   if(/why|drop|dropp|fall|fell|declin|down|decrease|lost|losing|what changed|reason.*sales|sales.*reason/.test(q)&&(area==='sales'||!area||/sales/.test(q))&&!/return/.test(q))return aWhyDrop(c);
   // products by name / ASIN
-  const P=findProducts(raw);
-  const productCue=/asin|product|item|how is|how’s|doing|perform|about|status|details/.test(q)||/\bB0[A-Z0-9]{8}\b/i.test(raw);
-  if(P.length===1&&(productCue||!area))return aProduct(P[0]);
-  if(P.length>1&&productCue)return `I found several matching products — which one?`+ul(P.map(p=>`<button class="as-chip-in" data-ask="${esc('How is '+p.asin+' doing?')}">${esc(short(p.title||p.asin,60))} (${esc(p.asin)})</button>`));
   // area answers
   if(area==='ads'||/acos|roas|campaign/.test(q))return aAds(c,q);
   if(area==='returns')return aReturns(c,q);
@@ -2664,18 +2769,19 @@ function suggestions(){
   if(v==='inventory')S.push('What should I restock?','What is overstocked?');
   if(v==='ads')S.push('Which campaigns waste money?','Which campaigns are winners?','What is TACOS?');
   if(v==='sales'&&tab==='products')S.push('Which products get visits but few sales?');
+  if(hasData('sales')){const L=salesLabels('all'),A=salesAgg(L[L.length-1],'all');const t=A&&[...A.rows].sort((x,y)=>y.sales-x.sales)[0];if(t&&t.asin)S.push(`How is ${t.asin} doing?`);}
   S.push('What should I do to grow sales?');
   if(!['sales','returns','inventory','ads'].some(hasData))return ['How do I get the sales report?','How do I get the returns report?','What can this tool do?'];
-  return [...new Set(S)].slice(0,4);
+  return [...new Set(S)].slice(0,5);
 }
 function suggestionChips(inline){return `<div class="as-chips${inline?' in':''}">${suggestions().map(s=>`<button data-ask="${esc(s)}">${esc(s)}</button>`).join('')}</div>`;}
 function chatHTML(){
   const cfg=aiCfg(),ai=cfg.mode!=='builtin';
-  return `<div class="as-head"><div class="as-t"><span class="as-av">${ASK_ICON}</span><div><b>Assistant</b><small>${ai?'Claude · answers from your loaded reports':'Built-in · private, works offline'}</small></div></div>
-    <div class="as-hb"><button class="as-ib" id="asSet" title="Assistant settings" aria-label="Assistant settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></button>
+  return `<div class="as-head"><div class="as-t"><span class="as-av">${ASK_ICON}</span><div><b>Nudge</b><small>${ai?'Claude · answers from your loaded reports':'Built-in · private, works offline'}</small></div></div>
+    <div class="as-hb"><button class="as-ib" id="asSet" title="Nudge settings" aria-label="Nudge settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></button>
       <button class="as-ib" id="asClose" title="Close" aria-label="Close assistant"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div>
     <div class="as-body" id="asBody" aria-live="polite">${CHAT.msgs.length?CHAT.msgs.map(m=>`<div class="as-m ${m.who}">${m.html}</div>`).join(''):
-      `<div class="as-m bot"><p><b>Hi! Ask me anything about Profit Compass or your loaded reports.</b></p><p>I can find numbers, explain why something changed, tell you what to do next, and show you where it is in the tool.</p></div>`}
+      `<div class="as-m bot"><p><b>Hi, I’m Nudge! Ask me anything about Profit Compass or your loaded reports.</b></p><p>Type a product name or ASIN to see how it’s doing and what to improve.</p><p>I can find numbers, explain why something changed, tell you what to do next, and show you where it is in the tool.</p></div>`}
       ${CHAT.busy?'<div class="as-m bot as-typing"><i></i><i></i><i></i></div>':''}</div>
     ${suggestionChips()}
     <form class="as-in" id="asForm"><input id="asQ" placeholder="Ask about your sales, returns, stock or ads…" autocomplete="off" aria-label="Your question"><button class="btn primary" aria-label="Send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>`;
@@ -2683,7 +2789,9 @@ function chatHTML(){
 const ASK_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 01-11.6 7.1L4 20l1-4.6A8 8 0 1121 12z"/><path d="M9 10h.01M12 10h.01M15 10h.01"/></svg>';
 function drawChat(){
   const p=$('#asPanel');p.innerHTML=chatHTML();
-  const b=$('#asBody');b.scrollTop=b.scrollHeight;
+  const b=$('#asBody'),last=b.lastElementChild;
+  // long answers open at their first line, not their last
+  b.scrollTop=last&&last.classList.contains('bot')&&last.offsetHeight>b.clientHeight-40?last.offsetTop-b.offsetTop-10:b.scrollHeight;
   $('#asClose').onclick=()=>toggleChat(false);
   $('#asSet').onclick=openAISettings;
   $('#asForm').onsubmit=e=>{e.preventDefault();ask($('#asQ').value);};
@@ -2706,7 +2814,7 @@ async function ask(question){
 }
 function openAISettings(){
   const c=aiCfg();
-  openModal(`<h2>Assistant settings</h2><div class="sub">Choose how the assistant answers.</div>
+  openModal(`<h2>Nudge settings</h2><div class="sub">Choose how Nudge answers.</div>
     <div class="as-modes">
       <label class="as-mode"><input type="radio" name="asm" value="builtin" ${c.mode==='builtin'?'checked':''}><div><b>Built-in (recommended for everyone)</b><span>Free, works for anyone — no Claude account needed. Answers come from your loaded reports inside this browser; nothing is sent anywhere.</span></div></label>
       <label class="as-mode"><input type="radio" name="asm" value="proxy" ${c.mode==='proxy'?'checked':''}><div><b>Claude via team server</b><span>For a team: the owner sets up one small server with the company’s API key, and everyone else just enters its address. No Claude account needed for team members.</span></div></label>
@@ -2727,13 +2835,13 @@ function openAISettings(){
     const n={mode:m,key:($('#asK').value||'').trim(),proxy:($('#asPx').value||'').trim(),code:($('#asCd').value||'').trim(),model:($('#asMd').value||'claude-sonnet-5-5').trim()};
     if(m==='key'&&!n.key){toast('Paste your API key, or choose Built-in.');return;}
     if(m==='proxy'&&!/^https:\/\//.test(n.proxy)){toast('Enter the team server address starting with https://');return;}
-    aiSave(n);CHAT.history=[];closeModal();toast(m==='builtin'?'Assistant: built-in mode':'Assistant: Claude mode on');if(CHAT.open)drawChat();
+    aiSave(n);CHAT.history=[];closeModal();toast(m==='builtin'?'Nudge: built-in mode':'Nudge: Claude mode on');if(CHAT.open)drawChat();
   };
 }
 function mountAssistant(){
-  const fab=document.createElement('button');fab.id='asFab';fab.className='as-fab';fab.setAttribute('aria-label','Ask the assistant');fab.setAttribute('aria-expanded','false');
-  fab.innerHTML=ASK_ICON+'<span>Ask</span>';fab.onclick=()=>toggleChat();
-  const panel=document.createElement('aside');panel.id='asPanel';panel.className='as-panel';panel.setAttribute('aria-label','Assistant');
+  const fab=document.createElement('button');fab.id='asFab';fab.className='as-fab';fab.setAttribute('aria-label','Nudge Me — ask about your data');fab.setAttribute('aria-expanded','false');
+  fab.innerHTML=ASK_ICON+'<span>Nudge Me</span>';fab.onclick=()=>toggleChat();
+  const panel=document.createElement('aside');panel.id='asPanel';panel.className='as-panel';panel.setAttribute('aria-label','Nudge');
   document.body.append(fab,panel);
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&CHAT.open&&!$('#scrim').classList.contains('on'))toggleChat(false);});
   window.addEventListener('hashchange',()=>{if(CHAT.open)setTimeout(drawChat,0);});
